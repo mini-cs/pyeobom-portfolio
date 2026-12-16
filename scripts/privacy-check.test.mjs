@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -82,4 +82,13 @@ test("cli prints counts only", (t) => {
   const result = spawnSync(process.execPath, [script, dir], { encoding: "utf8" });
   assert.equal(result.status, 1);
   assert.ok(!(result.stdout + result.stderr).includes("TESTONLY123"));
+});
+
+test("cli runs when started through a linked path", (t) => {
+  const dir = tempDir(t);
+  writeFileSync(join(dir, "a.txt"), fakeKey);
+  const link = join(tempDir(t), "linked-scripts");
+  symlinkSync(fileURLToPath(new URL(".", import.meta.url)), link, "junction");
+  const result = spawnSync(process.execPath, [join(link, "privacy-check.mjs"), dir], { encoding: "utf8" });
+  assert.equal(result.status, 1);
 });
