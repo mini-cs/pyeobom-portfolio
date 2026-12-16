@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.wrangler/
+test-results/
+playwright-report/
+_canvas/
+.private/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
