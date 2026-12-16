@@ -1,8 +1,7 @@
 // Privacy check: counts key-shaped values, uuids, mail addresses, private doc URLs,
 // blocked words and .env files. Prints counts only — never the values, lines or paths.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join, extname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, extname } from "node:path";
 
 const SKIP_DIRS = new Set([
   "node_modules", ".next", ".git", ".wrangler", "_canvas", ".private", "test-results", "playwright-report",
@@ -74,7 +73,7 @@ function loadOptions() {
   return { allowedEmails, blockedWords };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   try {
     const opts = loadOptions();
     const dirs = process.argv.slice(2);
