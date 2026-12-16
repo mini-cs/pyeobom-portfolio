@@ -22,6 +22,7 @@ test("wrangler serves out folder", () => {
   assert.ok(!("main" in config), "no worker script");
   assert.equal(config.workers_dev, true);
   assert.equal(config.preview_urls, true);
+  assert.deepEqual(config.previews, {});
 });
 
 test("node version pinned", () => {
