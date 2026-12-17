@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import IPhoneFrame from "@/components/IPhoneFrame";
-import SearchSceneVideo from "@/components/SearchSceneVideo";
+import SearchSceneVideo, { SearchScene, VideoToggle } from "@/components/SearchSceneVideo";
 import profile from "@/content/profile.json";
 import styles from "./page.module.css";
 
@@ -35,23 +35,28 @@ export default function Home() {
         </div>
       </div>
       <section className={styles.panel} aria-label="펴봄">
-        <div className={styles.panelHead}>
-          <span className={styles.service}>
-            <span className={styles.dot} role="img" aria-label="운영 중" />
-            펴봄
-          </span>
-          <a className={styles.link} href="https://pyeobom.help">
-            pyeobom.help
-          </a>
-        </div>
-        <div className={styles.phones}>
-          <IPhoneFrame className={styles.left}>
-            <Image src="/media/pyeobom-home.jpg" alt="펴봄 첫 화면" width={750} height={1624} />
-          </IPhoneFrame>
-          <IPhoneFrame className={styles.right}>
-            <SearchSceneVideo />
-          </IPhoneFrame>
-        </div>
+        <SearchScene>
+          <div className={styles.panelHead}>
+            <span className={styles.service}>
+              <span className={styles.dot} role="img" aria-label="운영 중" />
+              펴봄
+            </span>
+            <span className={styles.actions}>
+              <VideoToggle className={styles.toggle} />
+              <a className={styles.link} href="https://pyeobom.help">
+                pyeobom.help
+              </a>
+            </span>
+          </div>
+          <div className={styles.phones}>
+            <IPhoneFrame className={styles.left}>
+              <Image src="/media/pyeobom-home.jpg" alt="펴봄 첫 화면" width={750} height={1624} />
+            </IPhoneFrame>
+            <IPhoneFrame className={styles.right}>
+              <SearchSceneVideo />
+            </IPhoneFrame>
+          </div>
+        </SearchScene>
       </section>
     </main>
   );

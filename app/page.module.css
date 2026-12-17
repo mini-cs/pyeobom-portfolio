@@ -71,8 +71,10 @@
 
 .panelHead {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 8px 16px;
   padding: 24px 32px;
   font-size: var(--fs-ui);
   font-weight: 600;
@@ -90,6 +92,26 @@
   height: 9px;
   border-radius: 50%;
   background: var(--signal);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Outlined text button, not the one ink button of the screen (DESIGN.md 모양). */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
 }
 
 .link {
