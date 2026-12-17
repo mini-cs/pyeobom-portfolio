@@ -10,7 +10,7 @@ const BINARY_EXT = new Set([
   ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".mp4", ".webm", ".woff", ".woff2", ".pdf",
 ]);
 
-const KEY = /(?<![A-Za-z0-9])(?:sk-|sb_secret_|sb_publishable_|eyJ|re_|ghp_|github_pat_)[A-Za-z0-9]/g;
+const KEY = /(?<![A-Za-z0-9])(?:sk-|sb_secret_|sb_publishable_|eyJ|re_|ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|cfk_|cfut_|cfat_)[A-Za-z0-9]/g;
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const MAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const EXAMPLE_DOMAIN = /(^|\.)example\.(com|org|net)$/i;
