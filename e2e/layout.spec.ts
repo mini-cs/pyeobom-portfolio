@@ -107,6 +107,15 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
+test("content width 1240 at 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/", "/pyeobom"]) {
+    await page.goto(path);
+    const left = await page.locator("h1").evaluate((h) => h.getBoundingClientRect().left);
+    expect(left, path).toBe((1440 - 1240) / 2);
+  }
+});
+
 test("base colors", async ({ page }) => {
   await page.goto("/");
   const colors = await page.evaluate(() => {
