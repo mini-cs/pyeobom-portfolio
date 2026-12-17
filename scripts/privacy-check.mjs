@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const SKIP_DIRS = new Set([
-  "node_modules", ".next", ".git", ".wrangler", "_canvas", ".private", "test-results", "playwright-report",
+  "node_modules", ".next", ".git", ".wrangler", "_canvas", ".private", "test-results", "playwright-report", ".claude", ".superpowers",
 ]);
 const BINARY_EXT = new Set([
   ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".mp4", ".webm", ".woff", ".woff2", ".pdf",
