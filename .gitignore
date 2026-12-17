@@ -10,3 +10,5 @@ _canvas/
 !.env.example
 next-env.d.ts
 *.tsbuildinfo
+.claude/
+.superpowers/
