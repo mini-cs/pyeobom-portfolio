@@ -37,7 +37,15 @@ test("cover bar", async ({ page }) => {
   expect(await go.evaluate((a) => a.closest(".page-bar") !== null)).toBe(true);
   const toc = page.locator(".page-bar").getByRole("link", { name: "목차" });
   await expect(toc).toHaveAttribute("href", "#toc");
-  expect((await toc.boundingBox())!.height).toBeGreaterThanOrEqual(56);
+  expect((await toc.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+});
+
+test("bar height at 390", async ({ page }) => {
+  await page.goto("/");
+  expect((await page.locator(".page-bar").boundingBox())!.height).toBeLessThanOrEqual(68);
+  const go = page.locator(".page-bar-go");
+  await expect(go).toHaveCSS("padding-top", "16px");
+  await expect(go).toHaveCSS("padding-left", "24px");
 });
 
 test("bar sticks then rests", async ({ page }) => {
