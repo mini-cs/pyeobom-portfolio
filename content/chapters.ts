@@ -12,3 +12,10 @@ export const subChapters = [
 ];
 
 export const readingOrder = [nav[0], ...subChapters, ...nav.slice(1)];
+
+export function nextAction(href: string): { href: string; label: string } {
+  const i = readingOrder.findIndex((c) => c.href === href);
+  if (i < 0) throw new Error(`not in reading order: ${href}`);
+  const next = readingOrder[i + 1];
+  return next ? { href: next.href, label: `${next.label} 펴기` } : { href: "/", label: "표지로" };
+}
