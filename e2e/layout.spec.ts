@@ -50,16 +50,27 @@ test("font is Gothic A1", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     await document.fonts.ready;
+    const gothic = [...document.fonts].filter((f) => f.family.replace(/"/g, "") === "Gothic A1");
+    // fontsource subsets overlap, so document.fonts.check() can be false while the drawn subset is loaded.
+    // Instead: every h1 character has a loaded 800 subset whose unicode-range covers it.
+    const covers = (range: string, code: number) =>
+      range.split(",").some((part) => {
+        const [lo, hi = lo] = part.trim().replace(/^U\+/i, "").split("-");
+        const start = parseInt(lo.replace(/\?/g, "0"), 16);
+        const end = parseInt(hi.replace(/\?/g, "F"), 16);
+        return code >= start && code <= end;
+      });
+    const loaded800 = gothic.filter((f) => f.weight === "800" && f.status === "loaded");
+    const chars = [...(document.querySelector("h1")?.textContent ?? "")].filter((c) => c.trim());
     return {
-      check: document.fonts.check('800 60px "Gothic A1"'),
-      // check() is also true when no such face exists, so also require a loaded face.
-      loaded: [...document.fonts].some(
-        (f) => f.family.replace(/"/g, "") === "Gothic A1" && f.status === "loaded",
-      ),
+      missing: chars.filter((c) => !loaded800.some((f) => covers(f.unicodeRange, c.codePointAt(0)!))),
+      chars: chars.length,
+      loaded: gothic.some((f) => f.status === "loaded"),
       family: getComputedStyle(document.body).fontFamily,
     };
   });
-  expect(result.check).toBe(true);
+  expect(result.chars).toBeGreaterThan(0);
+  expect(result.missing).toEqual([]);
   expect(result.loaded).toBe(true);
   expect(result.family.startsWith('"Gothic A1"')).toBe(true);
 });
