@@ -141,3 +141,72 @@ test("panel shape", async ({ page }) => {
   await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(panel).toHaveCSS("border-top-left-radius", "28px");
 });
+
+const videoPaused = (page: Page) => page.locator("video").evaluate((v: HTMLVideoElement) => v.paused);
+
+test("pause button toggles video", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const button = page.getByRole("button");
+  await expect(button).toHaveCount(1);
+  await expect(button).toHaveText("영상 멈춤");
+  await expect(button).toHaveAttribute("type", "button");
+  expect(await button.getAttribute("aria-pressed")).toBeNull();
+  await expect(button).toHaveCSS("border-top", "1px solid rgb(213, 218, 224)");
+  await expect(button).toHaveCSS("border-top-left-radius", "8px");
+  await expect(button).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(button).toHaveCSS("color", "rgb(30, 35, 41)");
+  await expect.poll(() => videoPaused(page)).toBe(false);
+  await button.click();
+  await expect(button).toHaveText("영상 재생");
+  expect(await videoPaused(page)).toBe(true);
+  await button.click();
+  await expect(button).toHaveText("영상 멈춤");
+  await expect.poll(() => videoPaused(page)).toBe(false);
+});
+
+test("pause button by keyboard", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const button = page.getByRole("button");
+  await expect(button).toHaveText("영상 멈춤");
+  let reached = false;
+  for (let i = 0; i < 20 && !reached; i++) {
+    await page.keyboard.press("Tab");
+    reached = await button.evaluate((b) => b === document.activeElement);
+  }
+  expect(reached).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveText("영상 재생");
+  expect(await videoPaused(page)).toBe(true);
+  await page.keyboard.press("Space");
+  await expect(button).toHaveText("영상 멈춤");
+  await expect.poll(() => videoPaused(page)).toBe(false);
+});
+
+test("pause button with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("button")).toHaveText("영상 재생");
+  expect(await videoPaused(page)).toBe(true);
+});
+
+for (const width of [1440, 390]) {
+  test(`pause button fits at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const button = page.getByRole("button");
+    await expect(button).toBeVisible();
+    const panel = page.locator("section").filter({ has: page.getByRole("img", { name: "운영 중" }) });
+    const p = await panel.boundingBox();
+    for (const item of [button, page.getByRole("link", { name: "pyeobom.help" })]) {
+      const b = await item.boundingBox();
+      expect(b!.x).toBeGreaterThanOrEqual(p!.x);
+      expect(b!.x + b!.width).toBeLessThanOrEqual(p!.x + p!.width);
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
