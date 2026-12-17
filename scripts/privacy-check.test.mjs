@@ -21,6 +21,13 @@ test("counts key-shaped value", () => {
   assert.equal(scanText(`token ${fakeKey} here`, opts).keys, 1);
 });
 
+test("counts Cloudflare and GitHub token shapes", () => {
+  const prefixes = ["cf" + "k_", "cf" + "ut_", "cf" + "at_", "gh" + "o_", "gh" + "u_", "gh" + "s_", "gh" + "r_"];
+  for (const prefix of prefixes) {
+    assert.equal(scanText(`token ${prefix}TESTONLY123 here`, opts).keys, 1, prefix);
+  }
+});
+
 test("ignores bare prefix in a sentence", () => {
   assert.equal(scanText("s" + "k- 로 시작하는 키", opts).keys, 0);
 });
