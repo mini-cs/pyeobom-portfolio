@@ -1,0 +1,36 @@
+/* DESIGN.md values. Use only these variables for colors, type sizes, widths and radii. */
+:root {
+  --ink: #1e2329;
+  --bg: #f1f3f5;
+  --panel: #ffffff;
+  --signal: #16a34a;
+  --sub: #5b636e;
+  --line: #d5dae0;
+  /* iPhone frame drawing only */
+  --phone-body: #1c1c1e;
+  --phone-edge: #4a4a4e;
+  --phone-button: #2c2c2e;
+  --phone-black: #000000;
+
+  --fs-hero: 60px;
+  --fs-chapter: 34px;
+  --fs-sub: 24px;
+  --fs-body: 17px;
+  --fs-ui: 15px;
+  --fs-source: 13px;
+
+  --width: 1240px;
+  --gutter: 40px;
+  --radius-btn: 8px;
+  --radius-panel: 28px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --fs-hero: 36px;
+    --fs-chapter: 26px;
+    --fs-sub: 20px;
+    --fs-body: 16px;
+    --gutter: 20px;
+  }
+}

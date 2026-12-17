@@ -1,0 +1,73 @@
+/* iPhone frame drawing. Sizes from DESIGN.md (width 300, padding 9, radius 54/45, island 86x25, status bar 40);
+   button, battery and island details follow the chosen mockup (표지-AnimB2). */
+.iphone {
+  position: relative;
+  width: 300px;
+  padding: 9px;
+  border-radius: 54px;
+  background: var(--phone-body);
+  box-shadow: inset 0 0 0 1.5px var(--phone-edge);
+}
+
+.screen {
+  position: relative;
+  border-radius: 45px;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.screen img,
+.screen video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bar {
+  height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px 0 32px;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--phone-black);
+}
+
+.battery {
+  position: relative;
+  width: 24px;
+  height: 11px;
+  border: 1.5px solid var(--phone-black);
+  border-radius: 3px;
+}
+
+.battery::after {
+  content: "";
+  position: absolute;
+  left: 1.5px;
+  top: 1.5px;
+  bottom: 1.5px;
+  width: 15px;
+  background: var(--phone-black);
+  border-radius: 1px;
+}
+
+.island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 86px;
+  height: 25px;
+  border-radius: 14px;
+  background: var(--phone-black);
+}
+
+.button {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--phone-button);
+}
