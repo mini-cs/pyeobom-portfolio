@@ -48,6 +48,12 @@ test("bar height at 390", async ({ page }) => {
   await expect(go).toHaveCSS("padding-left", "24px");
 });
 
+test("bar white below", async ({ page }) => {
+  await page.goto("/");
+  // White paint continues one screen below the bar, so pulling past the end shows white, not the page background.
+  await expect(page.locator(".page-bar")).toHaveCSS("box-shadow", "rgb(255, 255, 255) 0px 844px 0px 844px");
+});
+
 test("bar sticks then rests", async ({ page }) => {
   await page.goto("/");
   const measure = () =>
