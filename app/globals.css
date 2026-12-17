@@ -145,6 +145,8 @@ a {
     gap: 16px;
     padding: 8px var(--gutter);
     background: var(--panel);
+    /* Paints white below the bar so pulling past the end shows white; shadows do not add scroll length. */
+    box-shadow: 0 100vh 0 100vh var(--panel);
     border-top: 1px solid var(--line);
     font-size: var(--fs-ui);
     font-weight: 600;
