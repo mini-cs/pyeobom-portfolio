@@ -1,5 +1,5 @@
 .cover {
-  max-width: var(--width);
+  max-width: calc(var(--width) + var(--gutter) * 2);
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
@@ -101,6 +101,7 @@
   display: flex;
   justify-content: center;
   gap: 48px;
+  margin-top: 8px;
 }
 
 .left {
