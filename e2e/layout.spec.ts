@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { nav, subChapters } from "../content/chapters";
+import { nav, subChapters, readingOrder } from "../content/chapters";
 
 const chapters = [...nav, ...subChapters];
 const allPages = ["/", ...chapters.map((c) => c.href)];
@@ -9,6 +9,15 @@ test("nav pages open with titles", async ({ page }) => {
     const response = await page.goto(href);
     expect(response?.status(), href).toBe(200);
     await expect(page.locator("h1")).toHaveText(label);
+  }
+});
+
+test("chapter titles have no numbers", async ({ page }) => {
+  for (const { href, label } of readingOrder) {
+    await page.goto(href);
+    const title = await page.locator("h1").innerText();
+    expect(title, href).toBe(label);
+    expect(title, href).not.toMatch(/^\d/);
   }
 });
 
@@ -22,7 +31,7 @@ test("unknown path shows 404 guide", async ({ page }) => {
 test("trailing slash", async ({ page }) => {
   const response = await page.goto("/pyeobom/");
   expect(response?.status()).toBe(200);
-  await expect(page.locator("h1")).toHaveText("1장 펴봄");
+  await expect(page.locator("h1")).toHaveText("펴봄");
 });
 
 test("unknown sub path", async ({ page }) => {
@@ -94,7 +103,7 @@ test("keyboard focus visible", async ({ page }) => {
   expect(outline).toEqual({ width: "3px", style: "solid", color: "rgb(30, 35, 41)" });
 });
 
-for (const width of [320, 390, 1440]) {
+for (const width of [320, 360, 390, 1440]) {
   test(`no horizontal overflow at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const path of allPages) {

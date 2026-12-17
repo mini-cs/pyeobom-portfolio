@@ -4,7 +4,7 @@ import { subChapters } from "@/content/chapters";
 
 export default function Page() {
   return (
-    <ChapterStub title="1장 펴봄">
+    <ChapterStub href="/pyeobom">
       <ul>
         {subChapters.map(({ href, label }) => (
           <li key={href}>

@@ -100,12 +100,14 @@
   gap: 16px;
 }
 
-/* Outlined text button, not the one ink button of the screen (DESIGN.md 모양). */
+/* Outlined icon button, not the one ink button of the screen (DESIGN.md 모양). */
 .toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-btn);
   background: var(--panel);
@@ -141,12 +143,19 @@
     width: auto;
   }
 
+  /* The bottom bar carries the one ink button on phones. */
+  .button {
+    display: none;
+  }
+
   .panel {
-    height: 520px;
+    height: auto;
+    padding-bottom: 24px;
+    border-radius: var(--radius-panel);
   }
 
   .panelHead {
-    padding: 24px;
+    padding: 16px 24px;
   }
 
   .left {

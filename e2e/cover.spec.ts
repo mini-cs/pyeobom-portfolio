@@ -33,16 +33,20 @@ test("cover texts", async ({ page }) => {
   await expect(button).toHaveAttribute("href", "/pyeobom");
 });
 
-test("one button", async ({ page }) => {
-  await page.goto("/");
-  const buttons = await page.locator("a").evaluateAll((links) =>
-    links
-      .map((a) => getComputedStyle(a))
-      .filter((s) => s.backgroundColor === "rgb(30, 35, 41)")
-      .map((s) => s.borderRadius),
-  );
-  expect(buttons).toEqual(["8px"]);
-});
+for (const width of [1440, 390]) {
+  test(`one button at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const buttons = await page.locator("a").evaluateAll((links) =>
+      links
+        .filter((a) => a.getClientRects().length > 0)
+        .map((a) => getComputedStyle(a))
+        .filter((s) => s.backgroundColor === "rgb(30, 35, 41)")
+        .map((s) => s.borderRadius),
+    );
+    expect(buttons).toEqual(["8px"]);
+  });
+}
 
 test("status row", async ({ page }) => {
   await page.goto("/");
@@ -208,5 +212,21 @@ for (const width of [1440, 390]) {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`pause button is icon only at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const button = page.getByRole("button", { name: /영상 (멈춤|재생)/ });
+    const box = await button.boundingBox();
+    expect([box!.width, box!.height]).toEqual([48, 48]);
+    await expect(button).toHaveCSS("border-top-left-radius", "8px");
+    const text = await button.locator("span").boundingBox();
+    expect(text!.width).toBeLessThanOrEqual(1);
+    expect(text!.height).toBeLessThanOrEqual(1);
+    const icon = await button.locator("svg").boundingBox();
+    expect([icon!.width, icon!.height]).toEqual([16, 16]);
   });
 }

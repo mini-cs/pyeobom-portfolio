@@ -20,10 +20,10 @@ export function VideoToggle({ className }: { className?: string }) {
   if (paused === null) return null;
   return (
     <button type="button" className={className} onClick={() => setPaused(!paused)}>
-      <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
         {paused ? <path d="M4 2l10 6-10 6z" /> : <path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" />}
       </svg>
-      {paused ? "영상 재생" : "영상 멈춤"}
+      <span className="visually-hidden">{paused ? "영상 재생" : "영상 멈춤"}</span>
     </button>
   );
 }
