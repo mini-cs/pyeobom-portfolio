@@ -76,6 +76,15 @@ test("scanTree skips excluded folders", (t) => {
   assert.equal(scanTree(dir, opts).keys, 0);
 });
 
+test("scanTree skips local tool folders", (t) => {
+  const dir = tempDir(t);
+  for (const folder of [".claude", ".superpowers"]) {
+    mkdirSync(join(dir, folder));
+    writeFileSync(join(dir, folder, "a.txt"), fakeKey);
+  }
+  assert.equal(scanTree(dir, opts).keys, 0);
+});
+
 test("scanTree skips binary files", (t) => {
   const dir = tempDir(t);
   writeFileSync(join(dir, "a.png"), fakeKey);
