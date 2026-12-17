@@ -33,16 +33,20 @@ test("cover texts", async ({ page }) => {
   await expect(button).toHaveAttribute("href", "/pyeobom");
 });
 
-test("one button", async ({ page }) => {
-  await page.goto("/");
-  const buttons = await page.locator("a").evaluateAll((links) =>
-    links
-      .map((a) => getComputedStyle(a))
-      .filter((s) => s.backgroundColor === "rgb(30, 35, 41)")
-      .map((s) => s.borderRadius),
-  );
-  expect(buttons).toEqual(["8px"]);
-});
+for (const width of [1440, 390]) {
+  test(`one button at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const buttons = await page.locator("a").evaluateAll((links) =>
+      links
+        .filter((a) => a.getClientRects().length > 0)
+        .map((a) => getComputedStyle(a))
+        .filter((s) => s.backgroundColor === "rgb(30, 35, 41)")
+        .map((s) => s.borderRadius),
+    );
+    expect(buttons).toEqual(["8px"]);
+  });
+}
 
 test("status row", async ({ page }) => {
   await page.goto("/");
