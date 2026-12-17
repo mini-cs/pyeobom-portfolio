@@ -59,6 +59,14 @@ test("bar sticks then rests", async ({ page }) => {
   expect(Math.abs(m.bottom - m.inner)).toBeLessThanOrEqual(1);
 });
 
+test("bar at bottom on short page", async ({ page }) => {
+  for (const path of ["/pyeobom/tests", "/pyeobom/xyz"]) {
+    await page.goto(path);
+    const gap = await page.evaluate(() => innerHeight - document.querySelector(".page-bar")!.getBoundingClientRect().bottom);
+    expect(Math.abs(gap), path).toBeLessThanOrEqual(1);
+  }
+});
+
 test("bar action by page", async ({ page }) => {
   for (const { href } of readingOrder) {
     await page.goto(href);
