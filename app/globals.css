@@ -67,3 +67,96 @@ a {
   font-weight: 800;
   line-height: 1.2;
 }
+
+/* Phone page end: table of contents and the bottom bar (DESIGN.md 휴대폰). */
+.site-toc,
+.page-bar {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .site-header {
+    padding: 24px var(--gutter);
+  }
+
+  .site-header nav {
+    display: none;
+  }
+
+  .site-toc {
+    display: block;
+    max-width: calc(var(--width) + var(--gutter) * 2);
+    margin: 0 auto;
+    padding: 56px var(--gutter) 64px;
+  }
+
+  .site-toc h2 {
+    margin: 0 0 16px;
+    font-size: var(--fs-sub);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .site-toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-toc > ul > li {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-toc a {
+    font-size: var(--fs-ui);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .site-toc li li {
+    margin-top: 8px;
+    padding-left: 16px;
+  }
+
+  .site-toc li li a {
+    color: var(--sub);
+  }
+
+  /* Last element on the page: sticks to the bottom, then rests under the table of contents. */
+  .page-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px var(--gutter);
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-ui);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .page-bar a {
+    text-decoration: none;
+  }
+
+  .page-bar > a:first-child {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 8px;
+    margin-left: -8px;
+  }
+
+  .page-bar-go {
+    padding: 16px 24px;
+    border-radius: var(--radius-btn);
+    background: var(--ink);
+    color: var(--panel);
+    text-align: center;
+  }
+}
