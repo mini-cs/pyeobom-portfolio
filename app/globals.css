@@ -75,6 +75,17 @@ a {
 }
 
 @media (max-width: 720px) {
+  /* Short pages: the page end (contents + bar) goes down to the screen bottom. */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  body > * {
+    width: 100%;
+  }
+
   .site-header {
     padding: 24px var(--gutter);
   }
@@ -86,7 +97,7 @@ a {
   .site-toc {
     display: block;
     max-width: calc(var(--width) + var(--gutter) * 2);
-    margin: 0 auto;
+    margin: auto auto 0;
     padding: 56px var(--gutter) 64px;
   }
 
