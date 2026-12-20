@@ -1,0 +1,423 @@
+{
+  "lead": "가전 설명서를 대신 펴서, 근거 쪽과 함께 답하는 서비스예요.",
+  "indexTitle": "이 쪽 차례",
+  "index": [
+    {
+      "id": "answer",
+      "label": "이렇게 답해요"
+    },
+    {
+      "id": "summary",
+      "label": "한눈에"
+    },
+    {
+      "id": "problem",
+      "label": "1 문제"
+    },
+    {
+      "id": "role",
+      "label": "2 역할과 판단"
+    },
+    {
+      "id": "process",
+      "label": "3 과정"
+    },
+    {
+      "id": "result",
+      "label": "4 결과"
+    },
+    {
+      "id": "lessons",
+      "label": "5 배운 점"
+    },
+    {
+      "id": "more",
+      "label": "더 보기"
+    }
+  ],
+  "answer": {
+    "title": "이렇게 답해요",
+    "image": {
+      "src": "/media/pyeobom-search-poster.jpg",
+      "width": 750,
+      "height": 1160,
+      "alt": "펴봄 답 화면. 건조 방법을 답한 글 아래 근거 보기가 펼쳐져 설명서 38쪽 인용이 보이고, 그 아래 공식 설명서를 드릴까요 단추와 이어서 묻는 입력 칸이 있어요."
+    },
+    "zoomLabel": "답 화면 크게 보기",
+    "closeLabel": "닫기",
+    "points": [
+      {
+        "text": "설명서에 있는 내용으로만 답해요",
+        "x": 93,
+        "y": 4
+      },
+      {
+        "text": "어느 설명서 몇 쪽인지 보여 줘요",
+        "x": 48,
+        "y": 20.3
+      },
+      {
+        "text": "인용이 원문에 그대로 있는지 코드로 확인해요. 어긋나면 한 번 더 묻고, 그래도 다르면 \"찾지 못함\"으로 답해요",
+        "ref": 1,
+        "x": 92,
+        "y": 40.5
+      },
+      {
+        "text": "제조사 공식 설명서로 이어 줘요",
+        "ref": 2,
+        "x": 62,
+        "y": 76.2
+      }
+    ]
+  },
+  "summary": {
+    "title": "한눈에",
+    "rows": [
+      {
+        "label": "문제",
+        "text": "자취방에 딸려 온 가전은 설명서가 없는 경우가 많아, 막히면 찾는 데 오래 걸려요"
+      },
+      {
+        "label": "역할",
+        "text": "개인 프로젝트로 기획부터 운영까지 맡았어요. 합격 기준과 답 판정은 제가 했어요"
+      },
+      {
+        "label": "과정",
+        "text": "AI가 설계 초안과 구현, 측정을 맡고, 저는 무엇을 만들지와 합격 기준, 병합을 정했어요"
+      },
+      {
+        "label": "결과",
+        "text": "지어낸 답 0%(1차 함정 5문항), 모델 하나 더하는 시간 56분에서 23분으로, 10번 물으면 맞는 답 6.3에서 7.9로"
+      },
+      {
+        "label": "배운 점",
+        "text": "다음에는 사용자 쪽 숫자를 측정 전에 정하고, 자주 어기는 규칙은 처음부터 명령으로 만들어요"
+      },
+      {
+        "label": "링크",
+        "links": [
+          {
+            "text": "pyeobom.help",
+            "href": "https://pyeobom.help"
+          },
+          {
+            "text": "GitHub",
+            "href": "https://github.com/mini-cs/pyeobom"
+          }
+        ]
+      }
+    ]
+  },
+  "problem": {
+    "title": "1 문제",
+    "items": [
+      {
+        "text": "옵션 가전을 쓰는 응답자 대부분이 설명서가 없거나, 있는지 몰랐어요"
+      },
+      {
+        "text": "문제는 드물지만, 한 번 막히면 해결까지 15분 넘게 걸렸어요"
+      },
+      {
+        "text": "검색이나 ChatGPT로 찾아도 내 모델 이야기인지 확신하기 어려웠어요"
+      }
+    ],
+    "note": "사전 설문 21명 중 옵션 가전 사용자 6명 중 5명, 막혀 본 4명 중 3명이에요. 대부분 캠프 동기라 일반화하지 않아요",
+    "noteRef": 3
+  },
+  "role": {
+    "title": "2 역할과 판단",
+    "items": [
+      {
+        "text": "개인 프로젝트로 기획부터 운영까지 맡았어요. 코드는 AI가 쓰고, 무엇을 만들지와 합격 기준, 답이 맞는지 판정은 제가 했어요",
+        "ref": 4
+      },
+      {
+        "text": "새 모델은 확인 질문 10개 중 정답 8개 이상, 지어낸 답 0개일 때만 열었어요. 틀린 답을 내는 것보다 모델이 하나 적은 편이 낫다고 봤어요. 시간을 재려고 두 번 넣어 본 모델은 두 번 다 기준에 못 미쳐 열지 않았어요",
+        "ref": 5
+      },
+      {
+        "text": "자동 점수가 올라도 노린 질문이 고쳐지지 않았거나, 측정 전에 정한 기준을 넘지 못한 개선안은 넣지 않았어요(1차 1개, 2차 5개)",
+        "ref": 6
+      }
+    ]
+  },
+  "process": {
+    "title": "3 과정",
+    "groups": [
+      {
+        "label": "만든 방법",
+        "items": [
+          {
+            "text": "설명서 원문은 공개 저장소에 둘 수 없고 조각 수도 많지 않아서, 전용 벡터 DB 대신 Postgres(Neon, pgvector) 한 곳에 조각과 모델 정보를 함께 넣었어요. 고른 모델의 조각만 찾는 일이 조건 한 줄로 끝나요",
+            "ref": 7
+          },
+          {
+            "text": "제조사 공식 사이트에서 받은 설명서 PDF를 쪽을 넘지 않게 잘라 넣었어요. 임베딩은 2차 뒤 측정을 거쳐 text-embedding-3-large(1536차원)로 바꿨어요",
+            "ref": 8
+          },
+          {
+            "text": "질문할 때는 로그인이 없어요. 없는 모델을 요청할 때만 로그인해서, 요청이 추가되면 메일로 알려 줘요. 로그인 보안 코드를 직접 쓰지 않으려고 Supabase 인증을 썼어요",
+            "ref": 9
+          }
+        ]
+      },
+      {
+        "label": "AI가 한 것",
+        "items": [
+          {
+            "text": "설계와 계획 초안(채팅 Claude)"
+          },
+          {
+            "text": "구현과 테스트, 측정 실행(Claude Code). 2차 코드 동결 때 기본 테스트 1,037개가 통과했어요",
+            "ref": 10
+          }
+        ]
+      },
+      {
+        "label": "제가 정한 것",
+        "items": [
+          {
+            "text": "측정 전 합격 기준과, 답이 맞는지 사람 판정"
+          },
+          {
+            "text": "사용자별 요청 수 제한(레이트 리밋)은 데이터베이스가 직접 막게 하고, 데이터베이스 구조를 바꾸는 명령은 제가 직접 실행",
+            "ref": 4
+          },
+          {
+            "text": "AI가 틀린 일을 누가 했는지 나눠 한 줄씩 적는 방식",
+            "ref": 4
+          }
+        ]
+      }
+    ]
+  },
+  "result": {
+    "title": "4 결과",
+    "columns": {
+      "when": "언제",
+      "what": "무엇",
+      "value": "결과"
+    },
+    "rows": [
+      {
+        "when": "1차",
+        "what": "정답률(답이 있는 25문항)",
+        "value": "88.0%",
+        "ref": 11
+      },
+      {
+        "when": "1차",
+        "what": "지어낸 답(함정 5문항)",
+        "value": "0%",
+        "ref": 11
+      },
+      {
+        "when": "2차",
+        "what": "모델 하나 더하는 시간",
+        "value": "56분 → 23분",
+        "ref": 5
+      },
+      {
+        "when": "2차",
+        "what": "모델 하나 더할 때 사람이 하는 단계",
+        "value": "24 → 19",
+        "ref": 5
+      },
+      {
+        "when": "2차 뒤",
+        "what": "10번 물으면 맞는 답(사람이 판정한 답 84개)",
+        "value": "6.3 → 7.9",
+        "ref": 12
+      }
+    ],
+    "notes": [
+      "23분은 같은 모델을 두 번째로 넣은 시간이라 손에 익은 효과가 섞여 있어요. 시험 성적서에 적었어요",
+      "10번 물으면 맞는 답을 처음 판정으로 세면 6.2 → 7.4예요. 조건과 한계는 시험 성적서에 있어요"
+    ]
+  },
+  "lessons": {
+    "title": "5 배운 점",
+    "items": [
+      {
+        "text": "2차 숫자가 모델 추가 시간 같은 운영 쪽에 몰려, 사용자에게 무엇이 좋아졌는지는 보이지 않았어요. 다음에는 \"10번 물으면 맞는 답 몇 번\" 같은 사용자 쪽 숫자를 측정 전에 함께 정해요",
+        "ref": 13
+      },
+      {
+        "text": "1차에 \"AI가 낸 숫자는 다시 잰다\"고 글로 정했지만 지켜지지 않았어요. 자주 어기는 규칙은 처음부터 명령으로 만들어요. 2차에는 세는 일을 명령 하나로 바꿨어요",
+        "ref": 13
+      }
+    ],
+    "link": {
+      "text": "AI 실수와 막은 방법은 고장 신고 전 확인 사항에 있어요",
+      "href": "/pyeobom/troubleshooting"
+    }
+  },
+  "more": {
+    "title": "더 보기",
+    "links": [
+      {
+        "text": "펴봄 서비스 pyeobom.help",
+        "href": "https://pyeobom.help"
+      },
+      {
+        "text": "GitHub mini-cs/pyeobom",
+        "href": "https://github.com/mini-cs/pyeobom"
+      }
+    ]
+  },
+  "refs": [
+    {
+      "id": 1,
+      "links": [
+        {
+          "text": "인용 확인 코드",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/app/answer/check.py"
+        },
+        {
+          "text": "펴봄 README 고른 메뉴",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "links": [
+        {
+          "text": "펴봄 README 고른 메뉴",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "links": [
+        {
+          "text": "펴봄 설문 결과",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/설문-결과.md"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "links": [
+        {
+          "text": "펴봄 README AI 사용 지도",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "links": [
+        {
+          "text": "결정기록 044",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/044-2차-모델-추가-결론.md"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "links": [
+        {
+          "text": "1차 회고",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/회고.md"
+        },
+        {
+          "text": "2차 회고",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/회고-2차.md"
+        },
+        {
+          "text": "결정기록 029 ~ 042",
+          "href": "https://github.com/mini-cs/pyeobom/tree/main/docs/결정기록"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "links": [
+        {
+          "text": "결정기록 005",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/005-검색-데이터.md"
+        },
+        {
+          "text": "검색 코드",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/app/retrieval/search.py"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "links": [
+        {
+          "text": "펴봄 README 설명서 출처",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md"
+        },
+        {
+          "text": "결정기록 015",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/015-최종-설정.md"
+        },
+        {
+          "text": "결정기록 047",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/047-임베딩-large-깊게-측정-결론.md"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "links": [
+        {
+          "text": "펴봄 README 2차 요청 흐름",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md"
+        },
+        {
+          "text": "결정기록 043",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/043-2차-구조와-DB-연결-규칙.md"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "links": [
+        {
+          "text": "개발일지 2026-11-30",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/개발일지/2026-11-30.md"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "links": [
+        {
+          "text": "펴봄 README 결과 요약",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "links": [
+        {
+          "text": "임베딩 large 반영 리포트",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/평가/embedding-large-rollout.md"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "links": [
+        {
+          "text": "2차 회고 다음에 바꿀 것",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/회고-2차.md"
+        },
+        {
+          "text": "결정기록 045",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/045-AI-실수-다루는-방법-설계.md"
+        },
+        {
+          "text": "결정기록 046",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/046-임베딩-large-깊게-측정-전-결정.md"
+        }
+      ]
+    }
+  ]
+}
