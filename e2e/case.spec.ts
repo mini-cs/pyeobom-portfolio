@@ -159,3 +159,51 @@ test("answer side by side at 1024", async ({ page }) => {
     else expect(shot.bottom, `@${width}`).toBeLessThanOrEqual(list.top);
   }
 });
+
+const indexNav = (page: Page) => page.locator(`nav[aria-label="${pyeobom.indexTitle}"]`);
+
+test("step index on wide screens", async ({ page }) => {
+  for (const width of [1440, 1024, 1023, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom");
+    const nav = indexNav(page);
+    if (width < 1024) {
+      await expect(nav, `@${width}`).toBeHidden();
+      continue;
+    }
+    await expect(nav, `@${width}`).toBeVisible();
+    const links = nav.locator("a");
+    await expect(links).toHaveText(pyeobom.index.map((i) => i.label));
+    const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs).toEqual(pyeobom.index.map((i) => `#${i.id}`));
+    expect((await box(page, `nav[aria-label="${pyeobom.indexTitle}"]`)).right).toBeLessThan((await box(page, "h1")).left);
+  }
+});
+
+test("step index follows scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom");
+  await page.locator("#result").evaluate((e) => e.scrollIntoView({ block: "start" }));
+  const nav = indexNav(page);
+  await expect(nav.locator('a[aria-current="location"]')).toHaveText(["4 결과"]);
+  await expect(nav).toBeInViewport();
+});
+
+test("other chapters have no step index", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/specs", "/support"]) {
+    await page.goto(path);
+    await expect(page.locator("nav.step-index"), path).toHaveCount(0);
+  }
+});
+
+test.describe("without script", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+
+  test("step index works without script", async ({ page }) => {
+    await page.goto("/pyeobom");
+    await indexNav(page).getByRole("link", { name: "3 과정" }).click();
+    await expect(page).toHaveURL(/#process$/);
+    await expect(page.locator("#process")).toBeInViewport();
+  });
+});
