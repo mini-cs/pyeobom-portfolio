@@ -102,7 +102,7 @@ test("answer marks match list", async ({ page }) => {
   const marks = page.locator("#answer .shot-mark");
   await expect(marks).toHaveText(["1", "2", "3", "4"]);
   for (const mark of await marks.all()) await expect(mark).toHaveAttribute("aria-hidden", "true");
-  const shot = await box(page, "#answer .shot img");
+  const shot = await box(page, "#answer .shot-picture img");
   const centers = await marks.evaluateAll((els) =>
     els.map((e) => {
       const r = e.getBoundingClientRect();

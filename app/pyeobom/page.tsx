@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import AnswerShot from "@/components/AnswerShot";
 import Chapter from "@/components/Chapter";
 import { RefMark } from "@/components/Refs";
 import StackTable from "@/components/StackTable";
@@ -66,7 +67,17 @@ export default function Page() {
             ))}
           </dl>
         </Step>
-        <Step id="answer" title={answer.title} />
+        <Step id="answer" title={answer.title}>
+          <AnswerShot {...answer.image} points={answer.points} zoomLabel={answer.zoomLabel} closeLabel={answer.closeLabel} />
+          <ol>
+            {answer.points.map((p) => (
+              <li key={p.text}>
+                {p.text}
+                {p.ref && <RefMark id={p.ref} />}
+              </li>
+            ))}
+          </ol>
+        </Step>
         <Step id="problem" title={problem.title} row>
           <Items items={problem.items} />
           <p className="note">
