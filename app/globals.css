@@ -107,15 +107,18 @@ a {
 }
 
 /* Label line, then value line (no colon header, DESIGN 하지 말 것 6). */
-.pair dt {
+.pair dt,
+.summary dt {
   font-weight: 600;
 }
 
-.pair dd {
+.pair dd,
+.summary dd {
   margin: 0;
 }
 
-.pair dd + dt {
+.pair dd + dt,
+.summary dd + dt {
   margin-top: 16px;
 }
 
@@ -174,6 +177,50 @@ a {
 .refs ol {
   margin: 8px 0 0;
   padding-left: 24px;
+}
+
+/* Case page (/pyeobom). Phones and up to 1023px: one column in reading order. */
+.case .step {
+  margin-top: 48px;
+}
+
+.case .step > h2 {
+  margin-top: 0;
+}
+
+/* At a glance: name beside value from 721px, name line above value at 720px and below. */
+@media (min-width: 721px) {
+  .summary {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px 32px;
+  }
+
+  .summary dd + dt {
+    margin-top: 0;
+  }
+}
+
+/* Wide screens: the answer comes first; 1 ~ 5 and more put the name in a 200px column (DESIGN 모양, 케이스 쪽). */
+@media (min-width: 1024px) {
+  .case {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .case #answer {
+    order: -1;
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    column-gap: 32px;
+  }
+
+  .step-row .step-body > :first-child {
+    margin-top: 0;
+  }
 }
 
 /* Phone page end: table of contents and the bottom bar (DESIGN.md 휴대폰). */
