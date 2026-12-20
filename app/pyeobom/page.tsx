@@ -4,6 +4,7 @@ import AnswerShot from "@/components/AnswerShot";
 import Chapter from "@/components/Chapter";
 import { RefMark } from "@/components/Refs";
 import StackTable from "@/components/StackTable";
+import StepIndex from "@/components/StepIndex";
 import { subChapters } from "@/content/chapters";
 import pyeobom from "@/content/pyeobom.json";
 
@@ -47,7 +48,12 @@ export default function Page() {
   }));
 
   return (
-    <Chapter href="/pyeobom" lead={pyeobom.lead} refs={pyeobom.refs}>
+    <Chapter
+      href="/pyeobom"
+      lead={pyeobom.lead}
+      refs={pyeobom.refs}
+      index={<StepIndex title={pyeobom.indexTitle} items={pyeobom.index} />}
+    >
       <div className="case">
         <Step id="summary" title={summary.title}>
           <dl className="summary">

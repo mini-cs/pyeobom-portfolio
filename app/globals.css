@@ -179,6 +179,50 @@ a {
   padding-left: 24px;
 }
 
+/* Step index: wide screens only, follows the page down; the section now in view is ink 800 (DESIGN 모양, 케이스 쪽). */
+.panel-index {
+  display: none;
+}
+
+.step-index {
+  position: sticky;
+  top: 24px;
+}
+
+.panel .step-index ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-index li + li {
+  margin-top: 8px;
+}
+
+.step-index a {
+  color: var(--sub);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.step-index a[aria-current="location"] {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+@media (min-width: 1024px) {
+  .panel.has-index {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 48px;
+  }
+
+  .panel-index {
+    display: block;
+  }
+}
+
 /* Case page (/pyeobom). Phones and up to 1023px: one column in reading order. */
 .case .step {
   margin-top: 48px;
