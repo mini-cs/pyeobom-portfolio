@@ -1,5 +1,43 @@
-import ChapterStub from "@/components/ChapterStub";
+import Link from "next/link";
+import Chapter from "@/components/Chapter";
+import profile from "@/content/profile.json";
+import support from "@/content/support.json";
 
 export default function Page() {
-  return <ChapterStub href="/support" />;
+  return (
+    <Chapter href="/support" lead={support.lead}>
+      <h2>{support.aboutTitle}</h2>
+      <p className="person">{profile.name}</p>
+      {support.about.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+
+      <h2>{support.toolsTitle}</h2>
+      {support.tools.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+
+      <h2>{support.aiTitle}</h2>
+      <ul>
+        {support.ai.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+      <p>
+        <Link href={support.aiLink.href}>{support.aiLink.text}</Link>
+      </p>
+
+      <h2>{support.contactTitle}</h2>
+      <dl className="pair">
+        <dt>{support.contactLabels.email}</dt>
+        <dd>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </dd>
+        <dt>{support.contactLabels.github}</dt>
+        <dd>
+          <a href={profile.github}>{profile.github}</a>
+        </dd>
+      </dl>
+    </Chapter>
+  );
 }

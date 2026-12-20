@@ -68,6 +68,114 @@ a {
   line-height: 1.2;
 }
 
+/* Chapter pages: one white panel holds the whole body (DESIGN 하지 말 것 5). */
+.panel {
+  padding: 48px;
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+
+.panel h2 {
+  margin: 48px 0 0;
+  font-size: var(--fs-sub);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.panel p,
+.panel ul,
+.panel dl {
+  margin: 16px 0 0;
+}
+
+/* DESIGN.md: a body line breaks near 40 characters. */
+.panel p,
+.panel ul,
+.panel ol,
+.panel dl {
+  max-width: 40em;
+}
+
+.panel ul {
+  padding-left: 24px;
+}
+
+/* Small print: sources, notes, the verdict legend. */
+.note {
+  color: var(--sub);
+  font-size: var(--fs-source);
+}
+
+/* Label line, then value line (no colon header, DESIGN 하지 말 것 6). */
+.pair dt {
+  font-weight: 600;
+}
+
+.pair dd {
+  margin: 0;
+}
+
+.pair dd + dt {
+  margin-top: 16px;
+}
+
+/* Name line on the support page (DESIGN 글자 크기 3, 이름 줄). */
+.panel .person {
+  font-size: var(--fs-sub);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.panel .legend {
+  padding-left: 0;
+  list-style: none;
+}
+
+.mark {
+  color: var(--ink);
+}
+
+.mark svg {
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: -0.08em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.verdict {
+  white-space: nowrap;
+}
+
+.ref-mark {
+  font-size: var(--fs-source);
+  font-weight: 600;
+  line-height: 0;
+}
+
+.refs {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: var(--fs-source);
+}
+
+.panel .refs h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.refs ol {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
 /* Phone page end: table of contents and the bottom bar (DESIGN.md 휴대폰). */
 .site-toc,
 .page-bar {
@@ -75,6 +183,10 @@ a {
 }
 
 @media (max-width: 720px) {
+  .panel {
+    padding: 24px;
+  }
+
   /* Short pages: the page end (contents + bar) goes down to the screen bottom. */
   body {
     display: flex;

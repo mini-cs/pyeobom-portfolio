@@ -1,0 +1,226 @@
+{
+  "lead": "제가 가려는 일에서 자주 요구하는 역량과, 펴봄에서 보여 드릴 수 있는 근거예요.",
+  "postingsTitle": "비교한 공고",
+  "postings": [
+    "부산, AI 서비스 개발과 데이터 처리",
+    "서울, AI 서비스 개발(LLM 응용, 백엔드)",
+    "부산, 사내 AI 업무 자동화와 IT 인프라 운영",
+    "서울, 사내 시스템 운용(Java, Spring)",
+    "서울, 웹 서비스 개발"
+  ],
+  "postingsNote": "회사 이름은 적지 않았어요. 담당 업무와 자격 요건에 나온 역량만 셌고, 우대 사항에만 나온 것은 세지 않았어요.",
+  "competenciesTitle": "역량과 근거",
+  "legend": [
+    {
+      "mark": "○",
+      "word": "강함",
+      "text": "해 봤고 결과를 보여 드릴 수 있어요"
+    },
+    {
+      "mark": "△",
+      "word": "약함",
+      "text": "해 봤지만 근거가 약해요"
+    },
+    {
+      "mark": "×",
+      "word": "없음",
+      "text": "아직 해 보지 않았어요"
+    }
+  ],
+  "columns": {
+    "name": "역량",
+    "postings": "나온 공고",
+    "verdict": "판정",
+    "evidence": "펴봄에서 보여 드릴 수 있는 근거"
+  },
+  "competencies": [
+    {
+      "name": "요구사항을 파악해 기능으로 만들기",
+      "postings": "5곳 중 5곳",
+      "verdict": "강함",
+      "evidence": [
+        {
+          "text": "사전 설문으로 문제를 먼저 확인해 처음 넣을 가전을 정했어요",
+          "ref": 1
+        },
+        {
+          "text": "써 본 사람이 보낸 모델 요청을 받아 운영 모델을 하나 더했어요",
+          "ref": 2
+        }
+      ],
+      "missing": []
+    },
+    {
+      "name": "백엔드 API와 DB",
+      "postings": "5곳 중 5곳",
+      "verdict": "강함",
+      "evidence": [
+        {
+          "text": "설명서를 쪽 단위 조각으로 나눠 Postgres(pgvector)에 넣고, 고른 모델의 조각만 걸러 가까운 순으로 찾아요",
+          "ref": 3
+        },
+        {
+          "text": "모델 요청은 로그인한 본인 것만 보이게 DB 규칙(RLS, 행 단위 보안)으로 막았어요",
+          "ref": 4
+        }
+      ],
+      "missing": []
+    },
+    {
+      "name": "테스트와 원인 찾기",
+      "postings": "5곳 중 4곳",
+      "verdict": "강함",
+      "evidence": [
+        {
+          "text": "2차 코드 동결 때 기본 테스트 1,037개가 통과했어요",
+          "ref": 5
+        },
+        {
+          "text": "답을 못 찾던 질문을 재현하고, 조각 앞에 남은 쪽 표시를 지운 뒤 다시 찾게 됐어요",
+          "ref": 6
+        }
+      ],
+      "missing": []
+    },
+    {
+      "name": "LLM과 업무 자동화 기능",
+      "postings": "5곳 중 3곳(AI 공고 모두)",
+      "verdict": "강함",
+      "verdictNote": "일부는 없음",
+      "evidence": [
+        {
+          "text": "OpenAI API로 설명서를 찾아 답하는 흐름을 만들고, 답의 인용이 설명서에 그대로 있는지는 코드로 대조해요. 1차 평가에서 답이 없어야 하는 함정 질문 5개에 지어낸 답이 없었어요",
+          "ref": 7
+        },
+        {
+          "text": "AI가 자주 틀린 일을 보고, 올리기 전 점검을 스크립트로 만들어 자동으로 돌려요",
+          "ref": 8
+        }
+      ],
+      "missing": [
+        "음성 인식(STT)",
+        "AI 에이전트와 MCP 연동",
+        "회사 업무 자동화 실적"
+      ]
+    },
+    {
+      "name": "배포와 운영 환경",
+      "postings": "5곳 중 4곳",
+      "verdict": "약함",
+      "evidence": [
+        {
+          "text": "펴봄은 Vercel, 이 사이트는 Cloudflare에 올려 운영해요. 운영 DB의 임베딩은 백업과 되돌리기 절차를 갖춘 뒤 바꿨어요",
+          "ref": 9
+        }
+      ],
+      "missing": [
+        "Docker",
+        "서버를 직접 운영해 본 경험"
+      ]
+    }
+  ],
+  "missingLabel": "아직 없는 것",
+  "nextTitle": "없는 칸은 다음 단계에서",
+  "next": [
+    "4차(최종)에서 채울 후보예요. 무엇을 할지는 출시 예정 쪽에 적어요."
+  ],
+  "refs": [
+    {
+      "id": 1,
+      "links": [
+        {
+          "text": "펴봄 설문 결과",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/설문-결과.md"
+        },
+        {
+          "text": "결정기록 002",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/002-1차-사용자.md"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "links": [
+        {
+          "text": "결정기록 044",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/044-2차-모델-추가-결론.md"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "links": [
+        {
+          "text": "결정기록 015",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/015-최종-설정.md"
+        },
+        {
+          "text": "검색 코드",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/app/retrieval/search.py"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "links": [
+        {
+          "text": "DB 규칙",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/supabase/schema.sql"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "links": [
+        {
+          "text": "개발일지 2026-11-30",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/개발일지/2026-11-30.md"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "links": [
+        {
+          "text": "결정기록 032",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/032-v17-결론.md"
+        },
+        {
+          "text": "찾지 못함 조사",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/평가/v16-not-found.md"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "links": [
+        {
+          "text": "펴봄 README 결과 요약(답이 있는 25문항, 함정 5문항)",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "links": [
+        {
+          "text": "결정기록 045",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/045-AI-실수-다루는-방법-설계.md"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "links": [
+        {
+          "text": "결정기록 047",
+          "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/047-임베딩-large-깊게-측정-결론.md"
+        },
+        {
+          "text": "이 사이트 배포 설정",
+          "href": "https://github.com/mini-cs/pyeobom-portfolio/blob/main/wrangler.jsonc"
+        }
+      ]
+    }
+  ]
+}
