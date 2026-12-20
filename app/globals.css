@@ -101,6 +101,14 @@ a {
   font-weight: 600;
 }
 
+/* Name line on the support page (DESIGN 글자 크기 3, 이름 줄). */
+.panel .person {
+  font-size: var(--fs-sub);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
 .panel .legend {
   padding-left: 0;
   list-style: none;
