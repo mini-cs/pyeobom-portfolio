@@ -55,6 +55,13 @@ test("ref marks reach the list", async ({ page }) => {
   expect(specs.refs.length).toBe(9);
 });
 
+test("refs title is small print", async ({ page }) => {
+  await page.goto("/specs");
+  const title = page.locator(".refs h2");
+  await expect(title).toHaveCSS("font-size", "13px");
+  await expect(title).toHaveCSS("font-weight", "600");
+});
+
 test("ref links are repo files", async ({ page }) => {
   await page.goto("/specs");
   const hrefs = await page.locator(".refs a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
@@ -70,6 +77,11 @@ for (const width of [320, 390]) {
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     expect(fits).toBe(true);
     await expect(page.locator("tbody tr").first().locator("td").first()).toHaveCSS("display", "block");
+    // Each cell shows its column name above the value.
+    const labels = await page.locator("tbody tr").first().locator("th, td").evaluateAll((cells) =>
+      cells.map((c) => getComputedStyle(c, "::before").content),
+    );
+    expect(labels).toEqual(Object.values(specs.columns).map((l) => `"${l}"`));
   });
 }
 
