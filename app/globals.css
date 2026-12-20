@@ -75,8 +75,40 @@ a {
   background: var(--panel);
 }
 
-.panel p {
+.panel h2 {
+  margin: 48px 0 0;
+  font-size: var(--fs-sub);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.panel p,
+.panel ul {
   margin: 16px 0 0;
+}
+
+.panel ul {
+  padding-left: 24px;
+}
+
+/* Small print: sources, notes, the verdict legend. */
+.note {
+  color: var(--sub);
+  font-size: var(--fs-source);
+}
+
+.note-label {
+  font-weight: 600;
+}
+
+.panel .legend {
+  padding-left: 0;
+  list-style: none;
+}
+
+.mark {
+  color: var(--ink);
+  font-weight: 800;
 }
 
 .ref-mark {
