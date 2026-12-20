@@ -1,0 +1,28 @@
+{
+  "lead": "펴봄을 만든 사람과 연락하는 곳이에요.",
+  "aboutTitle": "만든 사람",
+  "about": [
+    "가전 설명서를 대신 펴 주는 펴봄을 혼자 기획하고 만들어 운영하고 있어요.",
+    "답을 내기 전에 근거를 먼저 확인하고, 틀린 일은 원인까지 찾아 기록해요."
+  ],
+  "toolsTitle": "쓴 도구",
+  "tools": [
+    "펴봄은 Python(FastAPI), Postgres(pgvector), Supabase, OpenAI API로 만들어 Vercel에 올렸고, pytest와 Playwright로 시험해요.",
+    "이 사이트는 Next.js와 TypeScript로 만들어 Cloudflare Workers에 올렸어요."
+  ],
+  "aiTitle": "AI와 일하는 방법",
+  "ai": [
+    "무엇을 만들지, 합격 기준, 답이 맞는지 판정, 병합은 제가 정해요.",
+    "설계와 계획 초안은 채팅 Claude가, 구현과 테스트, 측정은 Claude Code가 해요.",
+    "AI가 틀린 일은 한 줄씩 적고, 자주 틀리는 것은 점검 스크립트로 막아요."
+  ],
+  "aiLink": {
+    "text": "AI 실수와 막은 방법 보기",
+    "href": "/pyeobom/troubleshooting"
+  },
+  "contactTitle": "연락",
+  "contactLabels": {
+    "email": "이메일",
+    "github": "GitHub"
+  }
+}
