@@ -179,6 +179,27 @@ a {
   padding-left: 24px;
 }
 
+/* Sub-chapter phone pictures: side by side 48px apart (as on the cover), each min(300px, 100%) like the case page .shot. */
+.screens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px;
+  margin-top: 16px;
+}
+
+.screens figure {
+  width: min(300px, 100%);
+  margin: 0;
+}
+
+.screens .screens-frame {
+  width: 100%;
+}
+
+.screens figcaption {
+  margin-top: 8px;
+}
+
 /* Step index: wide screens only, follows the page down; the section now in view is ink 800 (DESIGN 모양, 케이스 쪽). */
 .panel-index {
   display: none;
