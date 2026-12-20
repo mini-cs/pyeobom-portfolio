@@ -133,7 +133,7 @@ a {
   font-size: var(--fs-source);
 }
 
-.refs h2 {
+.panel .refs h2 {
   margin: 0;
   font-size: inherit;
   font-weight: 600;
