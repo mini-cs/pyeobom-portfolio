@@ -75,3 +75,20 @@ test("subpages fit at 320", async ({ page }) => {
     expect(fits, path).toBe(true);
   }
 });
+
+test("tests table rows", async ({ page }) => {
+  await page.goto("/pyeobom/tests");
+  const table = tests.sections.find((s) => s.table)!.table!;
+  const rows = page.locator("tbody tr");
+  await expect(rows).toHaveCount(table.rows.length);
+  expect(table.rows.length).toBe(5);
+  await expect(rows.locator("> :first-child")).toHaveText(table.rows.map((r) => r[0]));
+});
+
+test("small samples in small print", async ({ page }) => {
+  await page.goto("/pyeobom/tests");
+  const body = await page.locator(".panel p:not(.note), .panel li, .panel dd, .panel th, .panel td").allInnerTexts();
+  expect(body.filter((t) => /\d+명/.test(t))).toEqual([]);
+  const notes = await page.locator(".panel .note").allInnerTexts();
+  expect(notes.filter((t) => t.includes("5명"))).toHaveLength(1);
+});
