@@ -88,3 +88,74 @@ test("no overflow on case", async ({ page }) => {
     expect(fits, `@${width}`).toBe(true);
   }
 });
+
+test("answer marks match list", async ({ page }) => {
+  await page.goto("/pyeobom");
+  const items = await page.locator("#answer ol > li").evaluateAll((lis) =>
+    lis.map((li) => {
+      const copy = li.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll("sup").forEach((s) => s.remove());
+      return copy.textContent!.trim();
+    }),
+  );
+  expect(items).toEqual(pyeobom.answer.points.map((p) => p.text));
+  const marks = page.locator("#answer .shot-mark");
+  await expect(marks).toHaveText(["1", "2", "3", "4"]);
+  for (const mark of await marks.all()) await expect(mark).toHaveAttribute("aria-hidden", "true");
+  const shot = await box(page, "#answer .shot img");
+  const centers = await marks.evaluateAll((els) =>
+    els.map((e) => {
+      const r = e.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }),
+  );
+  for (const c of centers) {
+    expect(c.x).toBeGreaterThanOrEqual(shot.left);
+    expect(c.x).toBeLessThanOrEqual(shot.right);
+    expect(c.y).toBeGreaterThanOrEqual(shot.top);
+    expect(c.y).toBeLessThanOrEqual(shot.bottom);
+  }
+});
+
+test("zoom opens and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom");
+  const url = page.url();
+  const button = page.getByRole("button", { name: pyeobom.answer.zoomLabel });
+  const open = page.locator("dialog[open]");
+
+  await button.click();
+  await expect(open).toBeVisible();
+  await expect(open.locator("img")).toHaveAttribute("alt", pyeobom.answer.image.alt);
+  expect(page.url()).toBe(url);
+  await page.keyboard.press("Escape");
+  await expect(open).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  await button.click();
+  await expect(open).toBeVisible();
+  await open.getByRole("button", { name: pyeobom.answer.closeLabel }).click();
+  await expect(open).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
+test("phone fits at 320", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/pyeobom");
+    const shot = await box(page, "#answer .shot");
+    const inner = await page.locator(".panel").evaluate((e) => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight));
+    expect(shot.right, `@${width}`).toBeLessThanOrEqual(inner);
+  }
+});
+
+test("answer side by side at 1024", async ({ page }) => {
+  for (const width of [1024, 1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom");
+    const shot = await box(page, "#answer .shot");
+    const list = await box(page, "#answer ol");
+    if (width >= 1024) expect(shot.right, `@${width}`).toBeLessThan(list.left);
+    else expect(shot.bottom, `@${width}`).toBeLessThanOrEqual(list.top);
+  }
+});
