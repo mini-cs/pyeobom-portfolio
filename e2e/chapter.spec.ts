@@ -41,7 +41,7 @@ test("verdict has a word", async ({ page }) => {
     const cell = cells.nth(i);
     await expect(cell.locator(".visually-hidden")).toHaveText(c.verdict);
     expect(["강함", "약함", "없음"]).toContain(c.verdict);
-    await expect(cell.locator("[aria-hidden=true]")).toHaveText(markOf(c.verdict));
+    await expect(cell.locator("[aria-hidden=true]")).toHaveAttribute("data-mark", markOf(c.verdict));
     expect(["○", "△", "×"]).toContain(markOf(c.verdict));
   }
 });
@@ -127,5 +127,70 @@ test("no colon headers", async ({ page }) => {
     await page.goto(path);
     const texts = await page.locator("main p, main li").allInnerTexts();
     expect(texts.filter((t) => /^\S{1,8}:/.test(t.trim())), path).toEqual([]);
+  }
+});
+
+test("label sits above value", async ({ page }) => {
+  const cases = [
+    { path: "/specs", count: specs.competencies.filter((c) => c.missing.length > 0).length },
+    { path: "/support", count: 1 },
+  ];
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const { path, count } of cases) {
+      await page.goto(path);
+      const lists = page.locator(".panel dl.pair");
+      await expect(lists, `${path} @${width}`).toHaveCount(count);
+      const gaps = await lists.evaluateAll((dls) =>
+        dls.flatMap((dl) =>
+          [...dl.querySelectorAll("dt")].map((dt) => {
+            const dd = dt.nextElementSibling!;
+            return dd.getBoundingClientRect().top - dt.getBoundingClientRect().bottom;
+          }),
+        ),
+      );
+      expect(gaps.length, `${path} @${width}`).toBeGreaterThan(0);
+      for (const g of gaps) expect(g, `${path} @${width}`).toBeGreaterThanOrEqual(0);
+    }
+  }
+});
+
+test("verdict stays on one line", async ({ page }) => {
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/specs");
+    const verdicts = page.locator(`tbody [data-label="${specs.columns.verdict}"] .verdict`);
+    await expect(verdicts, `@${width}`).toHaveCount(specs.competencies.length);
+    const lines = await verdicts.evaluateAll((els) => els.map((e) => e.getClientRects().length));
+    expect(lines, `@${width}`).toEqual(specs.competencies.map(() => 1));
+  }
+});
+
+test("marks same size", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/specs");
+  const boxes = await page.locator(".legend .mark svg").evaluateAll((svgs) =>
+    svgs.map((s) => s.getBoundingClientRect()).map((r) => ({ w: r.width, h: r.height })),
+  );
+  expect(boxes).toHaveLength(3);
+  for (const b of boxes) {
+    expect(Math.abs(b.w - boxes[0].w)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(b.h - boxes[0].h)).toBeLessThanOrEqual(0.5);
+  }
+  const texts = await page.locator(".mark").evaluateAll((els) => els.map((e) => e.textContent!.trim()));
+  expect(texts.length).toBeGreaterThan(0);
+  expect(texts.filter((t) => t !== "")).toEqual([]);
+});
+
+test("body lines near 40 characters", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/specs", "/support"]) {
+    await page.goto(path);
+    const over = await page.locator(".panel p, .panel li, .panel dd").evaluateAll((els) =>
+      els
+        .map((e) => ({ text: e.textContent!.slice(0, 20), width: e.getBoundingClientRect().width, limit: 40 * parseFloat(getComputedStyle(e).fontSize) + 1 }))
+        .filter((e) => e.width > e.limit),
+    );
+    expect(over, path).toEqual([]);
   }
 });
