@@ -1,0 +1,115 @@
+{
+  "lead": "AI와 일하며 생긴 실수를 어떻게 적고, 어떻게 막으려 했는지예요.",
+  "sections": [
+    {
+      "title": "한 줄씩 적어요",
+      "items": [
+        {
+          "text": "AI가 틀린 일을 누가 했는지 나눠 한 줄씩 적어요. 설계와 계획은 채팅 Claude, 구현은 Claude Code가 맡았어요. 펴봄 저장소에는 287줄이 있고, 채팅 Claude 182줄, Claude Code 103줄, 둘이 함께 한 것 2줄이에요",
+          "ref": 1
+        },
+        {
+          "text": "2차까지 적은 231줄을 갈래로 나눠 보니 세기와 옮겨 적기 틀림이 31줄로 가장 많았어요. 코드와 스크립트 결함 30줄, 원문이나 기록을 확인하지 않고 단정한 것 22줄이 뒤를 이었어요",
+          "ref": 2
+        }
+      ],
+      "notes": [
+        {
+          "text": "갈래는 채팅 Claude가 혼자 붙였고, 사람이 다시 확인하지는 않았어요",
+          "ref": 2
+        }
+      ]
+    },
+    {
+      "title": "이렇게 틀렸고, 이렇게 찾았어요",
+      "pairs": [
+        {
+          "label": "세기 틀림, 2026-12-01",
+          "text": "Claude Code가 실수 기록을 주체별로 세다가 날짜 칸 모양이 다른 8줄을 놓쳐 149를 141로 셌어요. 날짜 칸을 따로 확인해 찾았고, 보고 전에 바로잡았어요",
+          "ref": 1
+        },
+        {
+          "label": "순서 어김, 2026-11-29",
+          "text": "Claude Code가 저장소에 올리기(push) 전 점검보다 push를 먼저 했어요. 곧바로 같은 점검을 돌려 올라간 내용에 걸리는 것이 없음을 확인했고, 다음 push는 점검 뒤에 했어요",
+          "ref": 1
+        },
+        {
+          "label": "확인 없이 단정, 2026-12-16",
+          "text": "채팅 Claude가 운영 설정이 \"백업 전에 바뀌었다\"고 확인 없이 적었고, Claude Code가 그 말을 리포트에 그대로 옮겼어요. 최종 검토에서 운영 설정을 바꾼 시각이 백업 뒤인 것을 보고 틀린 것을 찾았어요",
+          "ref": 1
+        }
+      ]
+    },
+    {
+      "title": "이렇게 막으려 했어요 (v2.1)",
+      "pairs": [
+        {
+          "label": "보내기 전 점검",
+          "text": "스크립트 하나를 세 곳에서 돌려요. 채팅 Claude가 지시를 보내기 전, Claude Code가 push하기 직전, GitHub에서 PR을 열 때예요. 키나 메일 모양의 글을 값 없이 개수로만 세요",
+          "ref": 3
+        },
+        {
+          "label": "세는 스크립트",
+          "text": "개수와 합계를 눈으로 세지 않고 명령으로 세요",
+          "ref": 3
+        },
+        {
+          "label": "근거 붙이기 스킬",
+          "text": "사실이나 숫자를 적기 직전에 저장소에서 근거를 찾고, 답 끝에 찾은 곳과 센 것의 수를 남겨요. 강제는 아니에요",
+          "ref": 3
+        }
+      ]
+    },
+    {
+      "title": "효과, 2026-12-04부터 12-18까지",
+      "items": [
+        {
+          "text": "막은 것은 0번이에요. push 직전 점검 31번과 GitHub 점검 11번이 모두 통과했어요. 이 기간에는 막을 일이 생기지 않아, 막는 장치의 효과는 이 자료로 말할 수 없어요",
+          "ref": 4
+        },
+        {
+          "text": "근거 붙이기 표시 줄은 29줄 이상 남았어요",
+          "ref": 4
+        },
+        {
+          "text": "같은 기간 실수 36줄 가운데 세기 틀림이 5줄, 확인 없이 단정이 7줄, 보내기 전 점검과 관련된 것은 0줄이었어요. 세는 스크립트를 만든 뒤에도 세기 실수가 나왔어요",
+          "ref": 4
+        }
+      ],
+      "notes": [
+        {
+          "text": "갈래는 채팅 Claude가 혼자 붙였어요. 대화 검색이 모든 대화를 보여 주지 않아 표시 줄 수는 아래쪽 값이에요",
+          "ref": 4
+        }
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "id": 1,
+      "links": [
+        { "text": "펴봄 AI 실수 기록", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/AI-실수-기록.md" }
+      ]
+    },
+    {
+      "id": 2,
+      "links": [
+        { "text": "갈래 나눈 표", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/평가/ai-mistake-handling/categories-231.csv" },
+        { "text": "펴봄 2차 회고", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/회고-2차.md" }
+      ]
+    },
+    {
+      "id": 3,
+      "links": [
+        { "text": "결정기록 045", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/045-AI-실수-다루는-방법-설계.md" }
+      ]
+    },
+    {
+      "id": 4,
+      "links": [
+        { "text": "효과 보기 결과", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/평가/ai-mistake-handling/README.md" },
+        { "text": "줄마다 붙인 갈래", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/평가/ai-mistake-handling/effect-2026-12-18-lines.csv" }
+      ]
+    }
+  ]
+}

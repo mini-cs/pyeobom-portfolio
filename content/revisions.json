@@ -1,0 +1,225 @@
+{
+  "lead": "펴봄이 판마다 무엇을 바꿨고 왜 바꿨는지예요. 최신 판이 맨 위예요.",
+  "sections": [
+    {
+      "title": "v2.2",
+      "date": "2026-12-16",
+      "when": "2026-12-16",
+      "pairs": [
+        {
+          "label": "바꾼 것",
+          "text": "질문과 설명서 조각을 숫자로 바꿔 서로 가까운 것을 찾는 임베딩 모델을 text-embedding-3-large(1536차원)로 바꿨어요",
+          "ref": 1
+        },
+        {
+          "label": "왜",
+          "text": "다시 본 판정으로는 10번 물으면 맞는 답이 6.3에서 7.9로 늘었어요. 처음 판정으로는 반영하지 않았을 결론이라, 두 판정과 한계를 시험 성적서에 함께 적었어요",
+          "ref": 1
+        }
+      ]
+    },
+    {
+      "title": "v2.1",
+      "date": "2026-12-04",
+      "when": "2026-12-04",
+      "pairs": [
+        {
+          "label": "더한 것",
+          "text": "서비스 화면은 그대로 두고, 자주 어기던 작업 규칙을 실행되는 점검으로 옮겼어요. 보내기 전 점검 스크립트, 개수를 세는 스크립트, 근거를 찾아 붙이는 스킬이에요",
+          "ref": 2
+        },
+        {
+          "label": "왜",
+          "text": "2차 AI 실수를 갈래로 나눠 보니 세기와 옮겨 적기 틀림이 가장 많았고, 글로 둔 규칙을 어긴 실수도 여러 번 나왔어요",
+          "ref": 3
+        }
+      ]
+    },
+    {
+      "title": "2차",
+      "date": "2026-11-30",
+      "when": "2026-11-30 코드 동결",
+      "pairs": [
+        {
+          "label": "더한 것",
+          "text": "지원하지 않는 모델은 로그인한 뒤 요청할 수 있고, 추가되면 메일로 알려 줘요. 요청으로 들어온 드럼세탁기 모델 하나를 더해 운영 모델이 4개가 됐어요",
+          "ref": 4
+        },
+        {
+          "label": "도구",
+          "text": "설명서를 검사하고 넣고 확인 질문까지 돌리는 모델 추가 도구를 만들었어요. 같은 모델을 다시 넣는 시간이 56분에서 23분이 됐어요. 잰 조건은 시험 성적서에 있어요",
+          "ref": 5
+        },
+        {
+          "label": "고친 것",
+          "text": "다른 수강생들과 서로 써 보는 상호 테스트에서 나온 의견으로, 세탁기와 건조기 아이콘을 구분되는 그림으로 바꾸고 이전 답 줄의 근거 개수를 근거 카드 수로 세게 고쳤어요",
+          "ref": 6
+        },
+        {
+          "label": "왜",
+          "text": "1차와 v1.5의 펴봄은 모델 3개로 고정돼 있어, 내 모델이 없으면 쓸 수 없었어요",
+          "ref": 7
+        }
+      ]
+    },
+    {
+      "title": "v1.5",
+      "date": "2026-11-11",
+      "when": "2026-11-11 운영 반영",
+      "pairs": [
+        {
+          "label": "바꾼 것",
+          "text": "검색형 한 화면을 첫 화면, 가전 종류, 모델, 대화로 이어지는 채팅형 화면으로 바꿨어요. 색은 흑백으로, 글꼴은 Pretendard로 바꿨어요",
+          "ref": 8
+        },
+        {
+          "label": "더한 것",
+          "text": "이어지는 질문은 앞 대화 최근 3턴을 보고 질문을 다시 써서 찾아요",
+          "ref": 9
+        },
+        {
+          "label": "고친 것",
+          "text": "11/12 사용자 테스트에서 처음으로 돌아갈 단추가 없다는 의견이 나와, 옆에서 나오는 메뉴(서랍)에 뒤로와 처음으로 단추를 넣었어요",
+          "ref": 10
+        },
+        {
+          "label": "왜",
+          "text": "1차는 대화를 기억하지 않아, 채팅형이 앞 대화를 기억한다는 잘못된 기대를 준다고 보고 검색형으로 했어요. 이어지는 질문이 실제로 동작하게 되어 채팅형으로 바꿨어요",
+          "ref": 8
+        }
+      ]
+    },
+    {
+      "title": "1차",
+      "date": "2026-11-02",
+      "when": "2026-11-02 최종 설정",
+      "pairs": [
+        {
+          "label": "만든 것",
+          "text": "모델을 고르고 질문하면 설명서 쪽 번호와 인용으로 답하는 검색형 한 화면을 만들었어요",
+          "ref": 11
+        },
+        {
+          "label": "고친 것",
+          "text": "서버 지역을 옮겨, 이어지는 요청의 평균 응답 시간을 약 7.8초에서 약 2.7초로 줄였어요",
+          "ref": 12
+        },
+        {
+          "label": "왜",
+          "text": "공식 설명서 근거라는 차별점이 화면에서 드러나야 해서, 근거 카드가 눈에 띄는 검색형을 골랐어요",
+          "ref": 11
+        }
+      ]
+    },
+    {
+      "title": "화면이 바뀐 모습",
+      "closeLabel": "닫기",
+      "screens": [
+        {
+          "caption": "1차, 2026-10-29 캡처",
+          "src": "/media/pyeobom-v1-home.png",
+          "width": 360,
+          "height": 740,
+          "alt": "1차 펴봄 첫 화면. 미색 바탕에 세탁기·에어컨, 설명서 대신 물어보세요라는 제목, 고른 모델 칸, 질문 입력 칸과 청록 물어보기 단추가 한 화면에 있어요.",
+          "zoomLabel": "1차 화면 크게 보기",
+          "ref": 13
+        },
+        {
+          "caption": "지금",
+          "src": "/media/pyeobom-home.jpg",
+          "width": 750,
+          "height": 1624,
+          "alt": "지금 펴봄 첫 화면. 흰 바탕에 가전 설명서, 대신 펴 봐 드려요라는 제목, 근거 쪽을 보여 준다는 설명 세 줄, 최근 대화와 시작하기 단추가 있어요.",
+          "zoomLabel": "지금 화면 크게 보기"
+        }
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "id": 1,
+      "links": [
+        { "text": "결정기록 047", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/047-임베딩-large-깊게-측정-결론.md" },
+        { "text": "임베딩 large 반영 리포트", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/평가/embedding-large-rollout.md" }
+      ]
+    },
+    {
+      "id": 2,
+      "links": [
+        { "text": "결정기록 045", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/045-AI-실수-다루는-방법-설계.md" }
+      ]
+    },
+    {
+      "id": 3,
+      "links": [
+        { "text": "펴봄 2차 회고", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/회고-2차.md" }
+      ]
+    },
+    {
+      "id": 4,
+      "links": [
+        { "text": "펴봄 README", "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md" },
+        { "text": "2차 코드 동결 개발일지", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/개발일지/2026-11-30.md" }
+      ]
+    },
+    {
+      "id": 5,
+      "links": [
+        { "text": "결정기록 044", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/044-2차-모델-추가-결론.md" }
+      ]
+    },
+    {
+      "id": 6,
+      "links": [
+        { "text": "PR #105", "href": "https://github.com/mini-cs/pyeobom/pull/105" },
+        { "text": "동결 전 고침 개발일지", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/개발일지/2026-11-27.md" }
+      ]
+    },
+    {
+      "id": 7,
+      "links": [
+        { "text": "펴봄 PRD 3절", "href": "https://github.com/mini-cs/pyeobom/blob/main/PRD.md" }
+      ]
+    },
+    {
+      "id": 8,
+      "links": [
+        { "text": "결정기록 021", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/021-채팅형-개편.md" },
+        { "text": "디자인 가이드", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/design/디자인-가이드.md" }
+      ]
+    },
+    {
+      "id": 9,
+      "links": [
+        { "text": "결정기록 023", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/023-질문-바꾸기.md" },
+        { "text": "펴봄 README 한계", "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md#한계" }
+      ]
+    },
+    {
+      "id": 10,
+      "links": [
+        { "text": "결정기록 030", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/030-서랍-뒤로-처음으로.md" }
+      ]
+    },
+    {
+      "id": 11,
+      "links": [
+        { "text": "결정기록 007", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/007-화면-구성.md" },
+        { "text": "결정기록 015", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/015-최종-설정.md" }
+      ]
+    },
+    {
+      "id": 12,
+      "links": [
+        { "text": "펴봄 1차 회고", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/회고.md" },
+        { "text": "결정기록 018", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/018-배포-지역.md" }
+      ]
+    },
+    {
+      "id": 13,
+      "links": [
+        { "text": "1차 화면 캡처", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/design/screens/01-first-360.png" }
+      ]
+    }
+  ]
+}

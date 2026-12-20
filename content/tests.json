@@ -1,0 +1,144 @@
+{
+  "lead": "펴봄을 어떻게 시험했는지예요. 숫자마다 잰 조건과 한계를 함께 적었어요.",
+  "sections": [
+    {
+      "title": "기준을 먼저 정했어요",
+      "items": [
+        {
+          "text": "측정 전에 합격 기준을 정하고, 결과를 본 뒤 바꾸지 않았어요",
+          "ref": 1
+        },
+        {
+          "text": "그 기준을 넘지 못한 개선안 다섯 개는 넣지 않았어요. 검색 개선, AI 모델로 설명서 나누기, 임베딩 바꾸기(v1.9), 조각마다 설명 붙이기, 첫 질문 다듬기예요",
+          "ref": 2
+        },
+        {
+          "text": "기준을 맞추지 못했는데 넣은 것은 기준과 잰 값을 그대로 두고, 예외로 넣는 이유를 결정기록에 남겼어요(명시적 예외). 예를 들어 v1.5의 이어지는 질문은 응답 시간 기준을 9ms 넘었지만, 측정 흔들림보다 작고 다른 조건은 통과해 예외로 넣었어요. 아래 v2.2의 다시 본 판정도 명시적 예외예요",
+          "ref": 3
+        }
+      ]
+    },
+    {
+      "title": "답이 없는 질문에 지어낸 답 0%",
+      "items": [
+        {
+          "text": "찾은 설명서 조각으로만 답하고, 답의 인용이 그 조각에 그대로 있는지 코드로 확인해요. 어긋나면 한 번 더 묻고, 또 어긋나면 \"찾지 못함\"으로 답해요",
+          "ref": 4
+        }
+      ],
+      "notes": [
+        {
+          "text": "1차의 함정 5문항(답이 없어야 하는 질문)으로 잰 값이에요. 답이 있는 질문에서는 틀린 내용이 나오기도 했어요(아래 v2.2 표)",
+          "ref": 4
+        }
+      ]
+    },
+    {
+      "title": "모델 하나 더하는 시간, 56분에서 23분으로",
+      "items": [
+        {
+          "text": "2차에 만든 모델 추가 도구로, 전에 넣었던 모델을 다시 넣으며 잰 시간이에요. 사람이 하는 단계는 24개에서 19개로 줄었어요",
+          "ref": 5
+        },
+        {
+          "text": "23분에는 도구 효과 말고도, 같은 모델이라 손에 익은 효과와 한 번뿐이던 문제가 없어진 효과가 섞여 있어 도구 효과만 나눌 수 없어요",
+          "ref": 5
+        }
+      ],
+      "notes": [
+        {
+          "text": "같은 모델을 두 번, 실제 요청 모델을 한 번 잰 작은 표본이에요",
+          "ref": 5
+        }
+      ]
+    },
+    {
+      "title": "임베딩 large 측정(v2.2)과 두 판정",
+      "pairs": [
+        {
+          "label": "처음 판정",
+          "text": "반영 안 함. 따로 남겨 둔, 사람이 쓴 질문에서 large가 지어낸 답 3개가 나와 측정 전 기준 하나를 넘지 못했어요",
+          "ref": 6
+        },
+        {
+          "label": "다시 본 판정",
+          "text": "결과를 본 뒤, 지어낸 답이 나온 네 문장에서 처음에 정답이 아니라고 본 답 9개만 다시 판정했어요(명시적 예외). 이 판정으로 반영했어요",
+          "ref": 6
+        },
+        {
+          "label": "반영 뒤 확인",
+          "text": "운영 30문항에서 정답 26, 지어낸 답 0이었어요",
+          "ref": 6
+        }
+      ],
+      "table": {
+        "columns": ["10번 물으면", "운영에 쓰던 임베딩", "large"],
+        "rows": [
+          ["맞는 답, 처음 판정", "6.2", "7.4"],
+          ["맞는 답, 다시 본 판정", "6.3", "7.9"],
+          ["답이 있는데 못 찾음, 두 판정 같음", "2.9", "1.8"],
+          ["틀린 내용, 처음 판정", "1.0", "0.8"],
+          ["틀린 내용, 다시 본 판정", "0.8", "0.4"]
+        ]
+      },
+      "notes": [
+        {
+          "text": "표는 답 84개를 10번 물었을 때의 수로 바꾼 값이에요",
+          "ref": 6
+        },
+        {
+          "text": "다시 본 답은 처음에 정답이 아니라고 본 것뿐이라, 판정이 좋아지는 쪽으로만 바뀔 수 있었어요. 다시 본 판정은 채팅 Claude가 판정 기준 글로 다시 읽은 것을 제가 받아들였어요. 처음 판정으로는 반영하지 않았을 결론이에요",
+          "ref": 6
+        },
+        {
+          "text": "문장 수가 적고 응답자가 5명이라 일반화하지 않아요. 판정에 쓴 카드는 채팅 Claude가 설명서를 보고 만들었어요",
+          "ref": 6
+        }
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "id": 1,
+      "links": [
+        { "text": "펴봄 2차 회고", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/회고-2차.md" }
+      ]
+    },
+    {
+      "id": 2,
+      "links": [
+        { "text": "결정기록 029", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/029-검색-개선-미채택.md" },
+        { "text": "결정기록 034", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/034-fable-분할-결론.md" },
+        { "text": "결정기록 036", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/036-임베딩-결론.md" },
+        { "text": "결정기록 038", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/038-조각-설명-결론.md" },
+        { "text": "결정기록 040", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/040-첫-질문-다듬기-결론.md" }
+      ]
+    },
+    {
+      "id": 3,
+      "links": [
+        { "text": "결정기록 028", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/028-채택-조건-3-예외.md" }
+      ]
+    },
+    {
+      "id": 4,
+      "links": [
+        { "text": "펴봄 README 결과 요약", "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md" },
+        { "text": "인용 확인 코드", "href": "https://github.com/mini-cs/pyeobom/blob/main/app/answer/check.py" }
+      ]
+    },
+    {
+      "id": 5,
+      "links": [
+        { "text": "결정기록 044", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/044-2차-모델-추가-결론.md" }
+      ]
+    },
+    {
+      "id": 6,
+      "links": [
+        { "text": "결정기록 047", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/047-임베딩-large-깊게-측정-결론.md" },
+        { "text": "임베딩 large 반영 리포트", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/평가/embedding-large-rollout.md" }
+      ]
+    }
+  ]
+}
