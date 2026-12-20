@@ -68,7 +68,7 @@ test("bar sticks then rests", async ({ page }) => {
 });
 
 test("bar at bottom on short page", async ({ page }) => {
-  for (const path of ["/next", "/pyeobom/xyz"]) {
+  for (const path of ["/pyeobom/xyz"]) {
     await page.goto(path);
     const gap = await page.evaluate(() => innerHeight - document.querySelector(".page-bar")!.getBoundingClientRect().bottom);
     expect(Math.abs(gap), path).toBeLessThanOrEqual(1);

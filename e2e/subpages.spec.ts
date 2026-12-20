@@ -87,7 +87,7 @@ test("tests table rows", async ({ page }) => {
 
 test("small samples in small print", async ({ page }) => {
   await page.goto("/pyeobom/tests");
-  const body = await page.locator(".panel p:not(.note), .panel li, .panel dd, .panel th, .panel td").allInnerTexts();
+  const body = await page.locator(".panel p:not(.note), .panel li, .panel dd, .panel th, .panel td, .panel h2, .panel dt").allInnerTexts();
   expect(body.filter((t) => /\d+명/.test(t))).toEqual([]);
   const notes = await page.locator(".panel .note").allInnerTexts();
   expect(notes.filter((t) => t.includes("5명"))).toHaveLength(1);
