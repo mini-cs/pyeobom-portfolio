@@ -28,3 +28,8 @@ test("wrangler serves out folder", () => {
 test("node version pinned", () => {
   assert.equal(read(".node-version").trim(), "24");
 });
+
+test("design sentence ends", () => {
+  // The zoom-window line once ran two sentences together ("돌아간다 창 뒤", PR 6 review).
+  assert.ok(!read("DESIGN.md").includes("돌아간다 창 뒤"));
+});

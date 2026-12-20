@@ -2,6 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 import { subChapters } from "../content/chapters";
 import pyeobom from "../content/pyeobom.json";
 
+// HTML (and focus) order follows the wide screen; up to 1023px CSS lifts the summary above the answer.
+const htmlOrder = ["answer", "summary", "problem", "role", "process", "result", "lessons", "more"];
 const phoneOrder = ["summary", "answer", "problem", "role", "process", "result", "lessons", "more"];
 // Sections drawn as two-column rows (200px name | content) on wide screens: 1 ~ 5 and more.
 const rowSteps = ["problem", "role", "process", "result", "lessons", "more"];
@@ -15,15 +17,31 @@ const box = (page: Page, selector: string) =>
 test("case sections in order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/pyeobom");
-  const sections = page.locator(".case > section[id]");
-  const ids = await sections.evaluateAll((els) => els.map((e) => e.id));
-  expect(ids).toEqual(phoneOrder);
-  const tops = await sections.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+  const ids = await page.locator(".case > section[id]").evaluateAll((els) => els.map((e) => e.id));
+  expect(ids).toEqual(htmlOrder);
+  const tops = await page.evaluate((order) => order.map((id) => document.getElementById(id)!.getBoundingClientRect().top), phoneOrder);
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
 
+  for (const width of [1440, 1023, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom");
+    const answer = (await box(page, "#answer")).top;
+    const summary = (await box(page, "#summary")).top;
+    if (width >= 1024) expect(answer, `@${width}`).toBeLessThan(summary);
+    else expect(summary, `@${width}`).toBeLessThan(answer);
+  }
+});
+
+test("focus order follows view on wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/pyeobom");
-  expect((await box(page, "#answer")).top).toBeLessThan((await box(page, "#summary")).top);
+  await expect(page.getByRole("button", { name: pyeobom.answer.zoomLabel })).toHaveCount(1);
+  const tops = await page.locator(".case").evaluate((c) =>
+    [...c.querySelectorAll("a, button")].filter((e) => !e.closest("dialog")).map((e) => e.getBoundingClientRect().top),
+  );
+  expect(tops.length).toBeGreaterThan(1);
+  // Same line within 4px does not count as going back up.
+  for (let i = 1; i < tops.length; i++) expect(tops[i], `item ${i}`).toBeGreaterThanOrEqual(tops[i - 1] - 4);
 });
 
 test("summary is label list", async ({ page }) => {
@@ -149,13 +167,13 @@ test("phone fits at 320", async ({ page }) => {
   }
 });
 
-test("answer side by side at 1024", async ({ page }) => {
-  for (const width of [1024, 1440, 390]) {
+test("answer side by side at 1280", async ({ page }) => {
+  for (const width of [1280, 1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/pyeobom");
     const shot = await box(page, "#answer .shot");
     const list = await box(page, "#answer ol");
-    if (width >= 1024) expect(shot.right, `@${width}`).toBeLessThan(list.left);
+    if (width >= 1280) expect(shot.right, `@${width}`).toBeLessThan(list.left);
     else expect(shot.bottom, `@${width}`).toBeLessThanOrEqual(list.top);
   }
 });
@@ -206,4 +224,62 @@ test.describe("without script", () => {
     await expect(page).toHaveURL(/#process$/);
     await expect(page.locator("#process")).toBeInViewport();
   });
+});
+
+test("answer list not narrow", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/pyeobom");
+  // At 1024 a list beside the phone would be about 252px (about ten characters a line), so it goes under the picture.
+  expect((await box(page, "#answer ol")).top).toBeGreaterThanOrEqual((await box(page, "#answer .shot")).bottom);
+});
+
+test("step index at top", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom");
+  await expect(indexNav(page).locator('a[aria-current="location"]')).toHaveText([pyeobom.index[0].label]);
+});
+
+test("step index at bottom", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1280, 800], [1024, 768]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/pyeobom");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(indexNav(page).locator('a[aria-current="location"]'), `${width}x${height}`).toHaveText([pyeobom.index.at(-1)!.label]);
+  }
+});
+
+const zoomButton = (page: Page) => page.getByRole("button", { name: pyeobom.answer.zoomLabel });
+
+test("zoom closes on backdrop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom");
+  await zoomButton(page).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  await page.mouse.click(10, 10);
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(zoomButton(page)).toBeFocused();
+});
+
+test("page does not scroll under zoom", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom");
+  await zoomButton(page).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(720, 450);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+});
+
+test("zoom button needs script", async ({ page, browser, baseURL }) => {
+  const noScript = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const plain = await noScript.newPage();
+  await plain.goto("/pyeobom");
+  await expect(plain.locator("#answer .shot-picture img")).toBeVisible();
+  await expect(plain.locator("button.zoom-open")).toHaveCount(0);
+  await noScript.close();
+
+  await page.goto("/pyeobom");
+  await expect(zoomButton(page)).toHaveCount(1);
 });
