@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { readingOrder } from "../content/chapters";
 import specs from "../content/specs.json";
+import support from "../content/support.json";
+import profile from "../content/profile.json";
 
 const markOf = (word: string) => specs.legend.find((l) => l.word === word)!.mark;
 
@@ -76,4 +78,42 @@ test("specs has no small sample numbers", async ({ page }) => {
   const text = await page.locator("main").innerText();
   expect(text).not.toContain("21명");
   expect(text).not.toContain("1건");
+});
+
+test("support sections", async ({ page }) => {
+  await page.goto("/support");
+  await expect(page.locator(".panel > h2")).toHaveText([
+    support.aboutTitle,
+    support.toolsTitle,
+    support.aiTitle,
+    support.contactTitle,
+  ]);
+  await expect(page.locator(".panel").getByText(profile.name, { exact: true })).toBeVisible();
+});
+
+// Values are read from profile.json, never written in this file.
+test("contact links", async ({ page }) => {
+  expect(profile.email, "profile.json email is empty").not.toBe("");
+  expect(profile.github, "profile.json github is empty").toMatch(/^https:\/\/github\.com\//);
+  await page.goto("/support");
+  const mail = page.locator(".panel a[href^=\"mailto:\"]");
+  await expect(mail).toHaveCount(1);
+  await expect(mail).toHaveAttribute("href", `mailto:${profile.email}`);
+  const github = page.locator(".panel").getByRole("link", { name: profile.github });
+  await expect(github).toHaveAttribute("href", profile.github);
+  await expect(page.locator(".panel a[target]")).toHaveCount(0);
+});
+
+test("support links troubleshooting", async ({ page }) => {
+  await page.goto("/support");
+  await expect(page.getByRole("link", { name: support.aiLink.text })).toHaveAttribute("href", support.aiLink.href);
+  expect(support.aiLink.href).toBe("/pyeobom/troubleshooting");
+});
+
+test("no colon headers", async ({ page }) => {
+  for (const path of ["/support", "/specs"]) {
+    await page.goto(path);
+    const texts = await page.locator("main p, main li").allInnerTexts();
+    expect(texts.filter((t) => /^\S{1,8}:/.test(t.trim())), path).toEqual([]);
+  }
 });
