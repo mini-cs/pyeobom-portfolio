@@ -118,11 +118,14 @@ for (const width of [320, 360, 390, 1440]) {
 
 test("content width 1240 at 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ["/", "/pyeobom"]) {
-    await page.goto(path);
-    const left = await page.locator("h1").evaluate((h) => h.getBoundingClientRect().left);
-    expect(left, path).toBe((1440 - 1240) / 2);
-  }
+  await page.goto("/");
+  const left = await page.locator("h1").evaluate((h) => h.getBoundingClientRect().left);
+  expect(left, "/").toBe((1440 - 1240) / 2);
+  // Chapter pages: the white panel is the content column (the title sits inside its padding).
+  await page.goto("/pyeobom");
+  const box = (await page.locator(".panel").boundingBox())!;
+  expect(box.x, "/pyeobom").toBe((1440 - 1240) / 2);
+  expect(box.width, "/pyeobom").toBe(1240);
 });
 
 test("base colors", async ({ page }) => {

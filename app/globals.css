@@ -68,6 +68,42 @@ a {
   line-height: 1.2;
 }
 
+/* Chapter pages: one white panel holds the whole body (DESIGN 하지 말 것 5). */
+.panel {
+  padding: 48px;
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+
+.panel p {
+  margin: 16px 0 0;
+}
+
+.ref-mark {
+  font-size: var(--fs-source);
+  font-weight: 600;
+  line-height: 0;
+}
+
+.refs {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: var(--fs-source);
+}
+
+.refs h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.refs ol {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
 /* Phone page end: table of contents and the bottom bar (DESIGN.md 휴대폰). */
 .site-toc,
 .page-bar {
@@ -75,6 +111,10 @@ a {
 }
 
 @media (max-width: 720px) {
+  .panel {
+    padding: 24px;
+  }
+
   /* Short pages: the page end (contents + bar) goes down to the screen bottom. */
   body {
     display: flex;
