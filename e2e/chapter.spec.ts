@@ -4,11 +4,19 @@ import specs from "../content/specs.json";
 import support from "../content/support.json";
 import profile from "../content/profile.json";
 import pyeobom from "../content/pyeobom.json";
+import revisions from "../content/revisions.json";
+import tests from "../content/tests.json";
+import troubleshooting from "../content/troubleshooting.json";
 
 const refsByPath: [string, { id: number; links: { href: string }[] }[]][] = [
   ["/specs", specs.refs],
   ["/pyeobom", pyeobom.refs],
+  ["/pyeobom/revisions", revisions.refs],
+  ["/pyeobom/tests", tests.refs],
+  ["/pyeobom/troubleshooting", troubleshooting.refs],
 ];
+
+const subpagePaths = ["/pyeobom/revisions", "/pyeobom/tests", "/pyeobom/troubleshooting"];
 
 const markOf = (word: string) => specs.legend.find((l) => l.word === word)!.mark;
 
@@ -133,7 +141,7 @@ test("support links troubleshooting", async ({ page }) => {
 });
 
 test("no colon headers", async ({ page }) => {
-  for (const path of ["/pyeobom", "/support", "/specs"]) {
+  for (const path of ["/pyeobom", ...subpagePaths, "/support", "/specs"]) {
     await page.goto(path);
     const texts = await page.locator("main p, main li").allInnerTexts();
     expect(texts.filter((t) => /^\S{1,8}:/.test(t.trim())), path).toEqual([]);
@@ -145,6 +153,9 @@ test("label sits above value", async ({ page }) => {
     { path: "/specs", count: specs.competencies.filter((c) => c.missing.length > 0).length },
     { path: "/support", count: 1 },
     { path: "/pyeobom", count: 1 },
+    { path: "/pyeobom/revisions", count: 5 },
+    { path: "/pyeobom/tests", count: 1 },
+    { path: "/pyeobom/troubleshooting", count: 2 },
   ];
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -195,7 +206,7 @@ test("marks same size", async ({ page }) => {
 
 test("body lines near 40 characters", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ["/pyeobom", "/specs", "/support"]) {
+  for (const path of ["/pyeobom", ...subpagePaths, "/specs", "/support"]) {
     await page.goto(path);
     const over = await page.locator(".panel p, .panel li, .panel dd").evaluateAll((els) =>
       els
