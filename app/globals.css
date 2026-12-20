@@ -223,7 +223,12 @@ a {
   }
 }
 
-/* Case page (/pyeobom). Phones and up to 1023px: one column in reading order. */
+/* Case page (/pyeobom). HTML order is the wide-screen order; up to 1023px the summary comes first. */
+.case {
+  display: flex;
+  flex-direction: column;
+}
+
 .case .step {
   margin-top: 48px;
 }
@@ -291,6 +296,7 @@ a {
   margin: 0;
   padding: 24px;
   border: 0;
+  background: rgb(30 35 41 / 0.8);
   background: color-mix(in srgb, var(--ink) 80%, transparent);
 }
 
@@ -350,21 +356,24 @@ a {
   }
 }
 
-/* Wide screens: the answer comes first; 1 ~ 5 and more put the name in a 200px column (DESIGN 모양, 케이스 쪽). */
-@media (min-width: 1024px) {
-  .case {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .case #answer {
+/* Phones and up to 1023px: at a glance first (tab order here differs from the view; 개발일지 12/20 한계). */
+@media (max-width: 1023px) {
+  .case #summary {
     order: -1;
   }
+}
 
+/* Wide screens: 1 ~ 5 and more put the name in a 200px column; the answer list drops under the phone below 20em (DESIGN 모양, 케이스 쪽). */
+@media (min-width: 1024px) {
   #answer .step-body {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
-    gap: 48px;
+    column-gap: 48px;
+  }
+
+  .panel #answer ol {
+    flex: 1 1 20em;
   }
 
   .shot {

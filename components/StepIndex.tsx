@@ -8,21 +8,28 @@ export default function StepIndex({ title, items }: { title: string; items: { id
 
   useEffect(() => {
     const sections = items.map((i) => document.getElementById(i.id)).filter((e): e is HTMLElement => e !== null);
-    const inBand = new Set<HTMLElement>();
-    // A section counts as "now" while it crosses the top third of the screen; between sections the last one stays.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) inBand.add(e.target as HTMLElement);
-          else inBand.delete(e.target as HTMLElement);
-        }
-        const top = [...inBand].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-        if (top) setCurrent(top.id);
-      },
-      { rootMargin: "0px 0px -66% 0px" },
-    );
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    if (sections.length === 0) return;
+    // Now = the last section whose top has passed the top third of the screen; the last one at the page end; else the first.
+    const measure = () => {
+      frame = 0;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      let now = sections[0];
+      if (atEnd) now = sections[sections.length - 1];
+      else for (const s of sections) if (s.getBoundingClientRect().top <= window.innerHeight / 3) now = s;
+      setCurrent(now.id);
+    };
+    // Scroll and resize events are folded into one measurement per frame.
+    let frame = requestAnimationFrame(measure);
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, [items]);
 
   return (

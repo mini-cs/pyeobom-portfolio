@@ -55,6 +55,17 @@ export default function Page() {
       index={<StepIndex title={pyeobom.indexTitle} items={pyeobom.index} />}
     >
       <div className="case">
+        <Step id="answer" title={answer.title}>
+          <AnswerShot {...answer.image} points={answer.points} zoomLabel={answer.zoomLabel} closeLabel={answer.closeLabel} />
+          <ol>
+            {answer.points.map((p) => (
+              <li key={p.text}>
+                {p.text}
+                {p.ref && <RefMark id={p.ref} />}
+              </li>
+            ))}
+          </ol>
+        </Step>
         <Step id="summary" title={summary.title}>
           <dl className="summary">
             {summary.rows.map((r) => (
@@ -72,17 +83,6 @@ export default function Page() {
               </Fragment>
             ))}
           </dl>
-        </Step>
-        <Step id="answer" title={answer.title}>
-          <AnswerShot {...answer.image} points={answer.points} zoomLabel={answer.zoomLabel} closeLabel={answer.closeLabel} />
-          <ol>
-            {answer.points.map((p) => (
-              <li key={p.text}>
-                {p.text}
-                {p.ref && <RefMark id={p.ref} />}
-              </li>
-            ))}
-          </ol>
         </Step>
         <Step id="problem" title={problem.title} row>
           <Items items={problem.items} />
