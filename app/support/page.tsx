@@ -28,14 +28,16 @@ export default function Page() {
       </p>
 
       <h2>{support.contactTitle}</h2>
-      <p>
-        <span className="note-label">{support.contactLabels.email}</span>{" "}
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
-      </p>
-      <p>
-        <span className="note-label">{support.contactLabels.github}</span>{" "}
-        <a href={profile.github}>{profile.github}</a>
-      </p>
+      <dl className="pair">
+        <dt>{support.contactLabels.email}</dt>
+        <dd>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </dd>
+        <dt>{support.contactLabels.github}</dt>
+        <dd>
+          <a href={profile.github}>{profile.github}</a>
+        </dd>
+      </dl>
     </Chapter>
   );
 }

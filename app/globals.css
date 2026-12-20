@@ -83,8 +83,17 @@ a {
 }
 
 .panel p,
-.panel ul {
+.panel ul,
+.panel dl {
   margin: 16px 0 0;
+}
+
+/* DESIGN.md: a body line breaks near 40 characters. */
+.panel p,
+.panel ul,
+.panel ol,
+.panel dl {
+  max-width: 40em;
 }
 
 .panel ul {
@@ -97,8 +106,17 @@ a {
   font-size: var(--fs-source);
 }
 
-.note-label {
+/* Label line, then value line (no colon header, DESIGN 하지 말 것 6). */
+.pair dt {
   font-weight: 600;
+}
+
+.pair dd {
+  margin: 0;
+}
+
+.pair dd + dt {
+  margin-top: 16px;
 }
 
 /* Name line on the support page (DESIGN 글자 크기 3, 이름 줄). */
@@ -116,7 +134,21 @@ a {
 
 .mark {
   color: var(--ink);
-  font-weight: 800;
+}
+
+.mark svg {
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: -0.08em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.verdict {
+  white-space: nowrap;
 }
 
 .ref-mark {

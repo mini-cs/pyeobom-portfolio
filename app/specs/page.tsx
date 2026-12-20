@@ -1,4 +1,5 @@
 import Chapter from "@/components/Chapter";
+import Mark from "@/components/Mark";
 import { RefMark } from "@/components/Refs";
 import StackTable from "@/components/StackTable";
 import specs from "@/content/specs.json";
@@ -18,9 +19,7 @@ const markOf = (word: string) => specs.legend.find((l) => l.word === word)!.mark
 function Verdict({ word }: { word: string }) {
   return (
     <>
-      <span className="mark" aria-hidden="true">
-        {markOf(word)}
-      </span>
+      <Mark mark={markOf(word)} />
       <span className="visually-hidden">{word}</span>
     </>
   );
@@ -36,10 +35,10 @@ export default function Page() {
     name: c.name,
     postings: c.postings,
     verdict: (
-      <>
+      <span className="verdict">
         <Verdict word={c.verdict} />
         {c.verdictNote && <span className="note"> {c.verdictNote}</span>}
-      </>
+      </span>
     ),
     evidence: (
       <>
@@ -50,9 +49,10 @@ export default function Page() {
           </p>
         ))}
         {c.missing.length > 0 && (
-          <p className="note">
-            <span className="note-label">{specs.missingLabel}</span> {c.missing.join(", ")}
-          </p>
+          <dl className="note pair">
+            <dt>{specs.missingLabel}</dt>
+            <dd>{c.missing.join(", ")}</dd>
+          </dl>
         )}
       </>
     ),
