@@ -3,6 +3,12 @@ import { readingOrder } from "../content/chapters";
 import specs from "../content/specs.json";
 import support from "../content/support.json";
 import profile from "../content/profile.json";
+import pyeobom from "../content/pyeobom.json";
+
+const refsByPath: [string, { id: number; links: { href: string }[] }[]][] = [
+  ["/specs", specs.refs],
+  ["/pyeobom", pyeobom.refs],
+];
 
 const markOf = (word: string) => specs.legend.find((l) => l.word === word)!.mark;
 
@@ -18,7 +24,7 @@ test.describe("phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("panel keeps page end on phone", async ({ page }) => {
-    for (const href of ["/specs", "/support"]) {
+    for (const href of ["/pyeobom", "/specs", "/support"]) {
       await page.goto(href);
       await expect(page.locator("#toc"), href).toBeVisible();
       await expect(page.locator(".page-bar"), href).toBeVisible();
@@ -47,11 +53,13 @@ test("verdict has a word", async ({ page }) => {
 });
 
 test("ref marks reach the list", async ({ page }) => {
-  await page.goto("/specs");
-  const marks = await page.locator(`sup a[href^="#ref-"]`).evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-  expect(marks.length).toBeGreaterThan(0);
-  for (const href of marks) await expect(page.locator(`li${href}`), href).toHaveCount(1);
-  await expect(page.locator(".refs li")).toHaveCount(specs.refs.length);
+  for (const [path, refs] of refsByPath) {
+    await page.goto(path);
+    const marks = await page.locator(`sup a[href^="#ref-"]`).evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+    expect(marks.length, path).toBeGreaterThan(0);
+    for (const href of marks) await expect(page.locator(`li${href}`), `${path} ${href}`).toHaveCount(1);
+    await expect(page.locator(".refs li"), path).toHaveCount(refs.length);
+  }
   expect(specs.refs.length).toBe(9);
 });
 
@@ -63,11 +71,13 @@ test("refs title is small print", async ({ page }) => {
 });
 
 test("ref links are repo files", async ({ page }) => {
-  await page.goto("/specs");
-  const hrefs = await page.locator(".refs a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-  expect(hrefs.map((h) => decodeURI(h))).toEqual(specs.refs.flatMap((r) => r.links.map((l) => l.href)));
-  for (const h of hrefs) expect(h).toMatch(/^https:\/\/github\.com\/mini-cs\//);
-  await expect(page.locator(".refs a[target]")).toHaveCount(0);
+  for (const [path, refs] of refsByPath) {
+    await page.goto(path);
+    const hrefs = await page.locator(".refs a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+    expect(hrefs.map((h) => decodeURI(h)), path).toEqual(refs.flatMap((r) => r.links.map((l) => l.href)));
+    for (const h of hrefs) expect(h, path).toMatch(/^https:\/\/github\.com\/mini-cs\//);
+    await expect(page.locator(".refs a[target]"), path).toHaveCount(0);
+  }
 });
 
 for (const width of [320, 390]) {
@@ -123,7 +133,7 @@ test("support links troubleshooting", async ({ page }) => {
 });
 
 test("no colon headers", async ({ page }) => {
-  for (const path of ["/support", "/specs"]) {
+  for (const path of ["/pyeobom", "/support", "/specs"]) {
     await page.goto(path);
     const texts = await page.locator("main p, main li").allInnerTexts();
     expect(texts.filter((t) => /^\S{1,8}:/.test(t.trim())), path).toEqual([]);
@@ -134,6 +144,7 @@ test("label sits above value", async ({ page }) => {
   const cases = [
     { path: "/specs", count: specs.competencies.filter((c) => c.missing.length > 0).length },
     { path: "/support", count: 1 },
+    { path: "/pyeobom", count: 1 },
   ];
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -184,7 +195,7 @@ test("marks same size", async ({ page }) => {
 
 test("body lines near 40 characters", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ["/specs", "/support"]) {
+  for (const path of ["/pyeobom", "/specs", "/support"]) {
     await page.goto(path);
     const over = await page.locator(".panel p, .panel li, .panel dd").evaluateAll((els) =>
       els
