@@ -154,10 +154,46 @@ a {
   white-space: nowrap;
 }
 
+/* Ref marks: light grey superscript, underline only on hover; the box shows the evidence item (DESIGN 모양). */
 .ref-mark {
+  margin-left: 2px;
+  color: var(--sub);
   font-size: var(--fs-source);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 0;
+}
+
+.ref-mark a {
+  text-decoration: none;
+}
+
+.ref-mark a:hover {
+  text-decoration: underline;
+}
+
+.ref-pop {
+  position: absolute;
+  z-index: 2;
+  max-width: 320px;
+  padding: 16px;
+  border-radius: var(--radius-btn);
+  background: var(--ink);
+  color: var(--panel);
+  font-size: var(--fs-source);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.ref-pop p {
+  margin: 0;
+}
+
+.ref-pop-title {
+  font-weight: 600;
+}
+
+.ref-pop a {
+  color: inherit;
 }
 
 .refs {
@@ -409,6 +445,99 @@ a {
 
   .step-row .step-body > :first-child {
     margin-top: 0;
+  }
+}
+
+/* Coming next (DESIGN 모양, 출시 예정 쪽): goal line, three builds, plan rows. Stacked up to 1023px. */
+.panel .plan-goal {
+  margin-top: 32px;
+  font-size: var(--fs-sub);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.panel .plan-board {
+  max-width: none;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-board > li {
+  padding: 32px 0;
+}
+
+.plan-board > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.panel .plan-when {
+  margin: 0;
+  color: var(--sub);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+
+.panel .plan-board h2 {
+  margin-top: 8px;
+}
+
+.panel .plan-facts {
+  max-width: none;
+  margin-top: 48px;
+}
+
+.plan-facts > div {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-facts dt {
+  font-weight: 600;
+}
+
+.plan-facts dd {
+  max-width: 40em;
+  margin: 0;
+}
+
+.panel .plan-facts dd p {
+  margin: 0;
+}
+
+.panel .plan-facts dd p + p {
+  margin-top: 8px;
+}
+
+@media (min-width: 1024px) {
+  .panel .plan-board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .plan-board > li {
+    padding: 32px;
+  }
+
+  .plan-board > li:first-child {
+    padding-left: 0;
+  }
+
+  .plan-board > li:last-child {
+    padding-right: 0;
+  }
+
+  .plan-board > li + li {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .plan-facts > div {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 32px;
   }
 }
 

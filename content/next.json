@@ -1,0 +1,97 @@
+{
+  "lead": "4차(최종, 개인)에서 펴봄에 더할 세 가지예요. 3주 동안 만들고, 측정 전에 정한 기준으로 재요.",
+  "goal": "낱말이나 모델명을 몰라도 답을 찾게 해요",
+  "buildsTitle": "만들 것과 3주 일정",
+  "builds": [
+    {
+      "when": "1주차",
+      "title": "되묻기",
+      "text": "못 찾으면 설명서에 실제로 있는 비슷한 낱말로 \"이 낱말이 맞나요?\"라고 되물어요",
+      "metric": "지금 10번에 1.8번 못 찾음 → 줄이기",
+      "ref": 1
+    },
+    {
+      "when": "2주차",
+      "title": "사진으로 묻기",
+      "text": "설명서 그림 속 글자, 제품 라벨, 에러 표시창 순서로 사진 속 글자를 읽어요(OCR)",
+      "metric": "맞게 읽은 비율, 기준은 측정 전에"
+    },
+    {
+      "when": "3주차",
+      "title": "음성으로 묻기",
+      "text": "말한 질문을 글로 받아써 지금과 같은 흐름으로 찾아요(STT)",
+      "metric": "맞게 받아쓴 비율, 기준은 측정 전에"
+    }
+  ],
+  "buildsNote": {
+    "text": "1.8과 0.4는 답 84개를 10번 물었을 때로 바꾼 값이에요. 문장 수가 적고 응답자가 5명이라 일반화하지 않아요. 지어낸 답 0은 1차 함정 5문항(답이 없어야 하는 질문)으로 잰 값이에요",
+    "ref": 1
+  },
+  "factsTitle": "기획 1장",
+  "facts": [
+    {
+      "label": "문제",
+      "lines": [
+        { "text": "질문 낱말이 설명서와 다르면 답이 있어도 놓쳐요(습기 ↔ 제습)", "ref": 1 },
+        { "text": "모델명과 에러 코드는 직접 적어야 하고, 설명서 그림 속 글자는 검색하지 못해요", "ref": 2 }
+      ]
+    },
+    {
+      "label": "누구를 위해",
+      "lines": [
+        { "text": "원룸이나 오피스텔에 딸린 가전을 쓰다가 문제가 생겼을 때 찾아보는 자취생과 세입자", "ref": 3 }
+      ]
+    },
+    {
+      "label": "증명할 역량",
+      "lines": [
+        { "text": "음성 인식(STT)을 새로 채우고, 문서에서 정보를 뽑는 일을 사진 속 글자까지 넓혀요" }
+      ]
+    },
+    {
+      "label": "지켜야 할 것",
+      "lines": [
+        { "text": "틀린 내용은 지금(10번에 0.4번)보다 늘지 않고, 답이 없는 질문에 지어낸 답은 0을 지켜요", "ref": 1 }
+      ]
+    },
+    {
+      "label": "하지 않을 것",
+      "lines": [
+        { "text": "Docker와 서버 직접 운영, AI 에이전트와 MCP, 답을 소리로 읽어 주기, 새 가전 종류, 사진과 녹음 원본 저장", "ref": 4 }
+      ]
+    }
+  ],
+  "note": {
+    "text": "3주는 늘리지 않아요. 늦어지면 뒤쪽 일을 다음으로 넘기고 이 쪽에 그대로 적어요. 하지 않는 이유까지 적은 기획 1장은 저장소 파일에 있어요",
+    "ref": 4
+  },
+  "refs": [
+    {
+      "id": 1,
+      "links": [
+        { "text": "임베딩 large 반영 리포트", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/평가/embedding-large-rollout.md" },
+        { "text": "펴봄 README", "href": "https://github.com/mini-cs/pyeobom/blob/main/README.md" }
+      ]
+    },
+    {
+      "id": 2,
+      "links": [
+        { "text": "결정기록 016", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/016-추출-도구-선택.md" },
+        { "text": "펴봄 설문 결과", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/설문-결과.md" }
+      ]
+    },
+    {
+      "id": 3,
+      "links": [
+        { "text": "펴봄 기획서", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/기획서.md" },
+        { "text": "펴봄 설문 결과", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/설문-결과.md" }
+      ]
+    },
+    {
+      "id": 4,
+      "links": [
+        { "text": "최종 기획 1장", "href": "https://github.com/mini-cs/pyeobom-portfolio/blob/main/최종-기획.md" }
+      ]
+    }
+  ]
+}

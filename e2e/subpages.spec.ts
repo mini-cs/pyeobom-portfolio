@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import revisions from "../content/revisions.json";
 import tests from "../content/tests.json";
 import troubleshooting from "../content/troubleshooting.json";
+import next from "../content/next.json";
 
 type PageData = { sections: { title: string }[]; refs: { id: number }[] };
 
@@ -10,6 +11,8 @@ const subpages: { path: string; data: PageData }[] = [
   { path: "/pyeobom/tests", data: tests },
   { path: "/pyeobom/troubleshooting", data: troubleshooting },
 ];
+
+const refPages = [...subpages.map(({ path, data }) => ({ path, refs: data.refs })), { path: "/next", refs: next.refs }];
 
 const screens = revisions.sections.flatMap((s) => s.screens ?? []);
 
@@ -60,10 +63,10 @@ test.describe("without script", () => {
 });
 
 test("no orphan refs", async ({ page }) => {
-  for (const { path, data } of subpages) {
+  for (const { path, refs } of refPages) {
     await page.goto(path);
     const used = await page.locator(`sup a[href^="#ref-"]`).evaluateAll((as) => as.map((a) => Number(a.getAttribute("href")!.slice(5))));
-    expect([...new Set(used)].sort((a, b) => a - b), path).toEqual(data.refs.map((r) => r.id).sort((a, b) => a - b));
+    expect([...new Set(used)].sort((a, b) => a - b), path).toEqual(refs.map((r) => r.id).sort((a, b) => a - b));
   }
 });
 
@@ -86,9 +89,17 @@ test("tests table rows", async ({ page }) => {
 });
 
 test("small samples in small print", async ({ page }) => {
-  await page.goto("/pyeobom/tests");
-  const body = await page.locator(".panel p:not(.note), .panel li, .panel dd, .panel th, .panel td, .panel h2, .panel dt").allInnerTexts();
-  expect(body.filter((t) => /\d+명/.test(t))).toEqual([]);
-  const notes = await page.locator(".panel .note").allInnerTexts();
-  expect(notes.filter((t) => t.includes("5명"))).toHaveLength(1);
+  for (const path of ["/pyeobom/tests", "/next"]) {
+    await page.goto(path);
+    const body = await page.locator(".panel p:not(.note), .panel li, .panel dd, .panel th, .panel td, .panel h2, .panel dt").allInnerTexts();
+    expect(body.filter((t) => /\d+명/.test(t)), path).toEqual([]);
+    const notes = await page.locator(".panel .note").allInnerTexts();
+    expect(notes.filter((t) => t.includes("5명")), path).toHaveLength(1);
+  }
+});
+
+test("revisions first phase fix", async ({ page }) => {
+  await page.goto("/pyeobom/revisions");
+  await expect(page.getByText("7.8초")).toHaveCount(0);
+  await expect(page.locator("#ref-12 a")).toHaveText(["결정기록 018"]);
 });

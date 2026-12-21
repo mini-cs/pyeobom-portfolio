@@ -101,7 +101,7 @@
         },
         {
           "label": "고친 것",
-          "text": "서버 지역을 옮겨, 이어지는 요청의 평균 응답 시간을 약 7.8초에서 약 2.7초로 줄였어요",
+          "text": "서버를 데이터베이스와 같은 싱가포르 지역으로 옮겨 응답을 빠르게 했어요. 옮기기 전과 뒤는 잰 환경과 횟수가 달라 숫자로 비교하지 않아요",
           "ref": 12
         },
         {
@@ -211,7 +211,6 @@
     {
       "id": 12,
       "links": [
-        { "text": "펴봄 1차 회고", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/회고.md" },
         { "text": "결정기록 018", "href": "https://github.com/mini-cs/pyeobom/blob/main/docs/결정기록/018-배포-지역.md" }
       ]
     },

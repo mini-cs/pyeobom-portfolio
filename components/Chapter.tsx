@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import PageEnd from "@/components/PageEnd";
+import RefPopover from "@/components/RefPopover";
 import { RefList, type RefItem } from "@/components/Refs";
 import { nextAction, readingOrder } from "@/content/chapters";
 
@@ -26,6 +27,7 @@ export default function Chapter({
       {lead && <p className="lead">{lead}</p>}
       {children}
       <RefList refs={refs} />
+      {refs.length > 0 && <RefPopover refs={refs} />}
     </>
   );
   return (
