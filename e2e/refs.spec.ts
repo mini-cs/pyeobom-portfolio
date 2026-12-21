@@ -105,3 +105,94 @@ test.describe("phone", () => {
     await expect(page.locator(".ref-pop")).toHaveCount(0);
   });
 });
+
+test.describe("box details", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("ref box link opens", async ({ page }) => {
+    await open(page, "/next");
+    // Record clicks on box links instead of leaving the site.
+    await page.evaluate(() => {
+      const w = window as unknown as { clicked: string[] };
+      w.clicked = [];
+      document.addEventListener(
+        "click",
+        (e) => {
+          const a = (e.target as Element).closest(".ref-pop a");
+          if (!a) return;
+          e.preventDefault();
+          w.clicked.push(a.getAttribute("href")!);
+        },
+        true,
+      );
+    });
+    const clicked = () => page.evaluate(() => (window as unknown as { clicked: string[] }).clicked);
+    const boxLink = page.locator(".ref-pop a").first();
+
+    // Opened by keyboard, then clicked with the mouse.
+    await factMarks(page).nth(2).focus();
+    await page.keyboard.press("Tab");
+    const first = await boxLink.getAttribute("href");
+    await boxLink.click();
+    expect(await clicked()).toEqual([first]);
+
+    // Escape with the mark focused, then opened by mouse and clicked.
+    await factMarks(page).nth(2).focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".ref-pop")).toHaveCount(0);
+    await factMarks(page).nth(3).hover();
+    await boxLink.click();
+    expect(await clicked()).toEqual([first, first]);
+  });
+
+  test("ref box closes on mark press", async ({ page }) => {
+    await open(page, "/next");
+    // Opened by keyboard; Enter jumps to the list and must not leave the box behind.
+    await factMarks(page).nth(2).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".ref-pop")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe("#ref-1");
+    await expect(page.locator(".ref-pop")).toHaveCount(0);
+  });
+
+  test("ref box inside short window", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 140 });
+    await open(page, "/next");
+    const mark = factMarks(page).nth(3);
+    // Put the mark 60px from the top: no room below or above for the box.
+    await mark.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 60));
+    const m = (await mark.boundingBox())!;
+    await page.mouse.move(m.x + m.width / 2, m.y + m.height / 2);
+    const b = (await page.locator(".ref-pop").boundingBox())!;
+    expect(b.y).toBeGreaterThanOrEqual(16);
+    expect(b.y + b.height).toBeLessThanOrEqual(140);
+  });
+});
+
+test.describe("narrow mouse window", () => {
+  test.use({ viewport: { width: 700, height: 600 } });
+
+  test("ref box above page bar", async ({ page }) => {
+    await open(page, "/next");
+    const mark = factMarks(page).nth(3);
+    await mark.hover();
+    const h = (await page.locator(".ref-pop").boundingBox())!.height;
+    await page.keyboard.press("Escape");
+    await page.mouse.move(2, 2);
+    // Put the mark so the box opens below it and ends 17px above the window bottom, over the bar.
+    await mark.evaluate((el, boxH) => {
+      const ch = document.documentElement.clientHeight;
+      window.scrollBy(0, el.getBoundingClientRect().bottom - (ch - 16 - boxH - 8 - 1));
+    }, h);
+    const m = (await mark.boundingBox())!;
+    await page.mouse.move(m.x + m.width / 2, m.y + m.height / 2);
+    const b = (await page.locator(".ref-pop").boundingBox())!;
+    const onTop = await page.evaluate(
+      ([x, y]) => !!document.elementFromPoint(x, y)?.closest(".ref-pop"),
+      [b.x + b.width / 2, b.y + b.height - 4],
+    );
+    expect(onTop).toBe(true);
+  });
+});
