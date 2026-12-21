@@ -173,6 +173,7 @@ a {
 
 .ref-pop {
   position: absolute;
+  z-index: 2;
   max-width: 320px;
   padding: 16px;
   border-radius: var(--radius-btn);

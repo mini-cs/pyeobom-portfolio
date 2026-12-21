@@ -48,8 +48,11 @@ export default function RefPopover({ refs }: { refs: RefItem[] }) {
       const a = markOf(e.target);
       if (a?.matches(":focus-visible")) show(a);
     };
+    // Focus moving from the mark into the box (a mouse press on a box link) keeps it open.
     const onFocusOut = (e: FocusEvent) => {
-      if (markOf(e.target)) hide();
+      if (!markOf(e.target) && !inBox(e.target)) return;
+      if (markOf(e.relatedTarget) || inBox(e.relatedTarget)) return;
+      hide();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") hide();
@@ -85,7 +88,7 @@ export default function RefPopover({ refs }: { refs: RefItem[] }) {
     const { width, height } = box.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
     let top = r.bottom + 8;
-    if (top + height > clientHeight - 16) top = r.top - 8 - height;
+    if (top + height > clientHeight - 16) top = Math.max(16, r.top - 8 - height);
     const left = Math.min(Math.max(r.left - 16, 16), clientWidth - width - 16);
     box.style.left = `${left + window.scrollX}px`;
     box.style.top = `${top + window.scrollY}px`;
