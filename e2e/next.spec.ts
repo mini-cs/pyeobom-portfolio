@@ -32,7 +32,8 @@ test("next board by width", async ({ page }) => {
       for (const b of boxes) expect(Math.abs(b.top - boxes[0].top), `@${width}`).toBeLessThanOrEqual(1);
       expect(Math.abs(pair.ddTop - pair.dtTop), `@${width}`).toBeLessThanOrEqual(4);
     } else {
-      expect(boxes[1].top, `@${width}`).toBeGreaterThan(boxes[0].bottom);
+      // Stacked items touch: the second starts where the first ends.
+      expect(boxes[1].top, `@${width}`).toBeGreaterThanOrEqual(boxes[0].bottom);
       expect(pair.dtBottom, `@${width}`).toBeLessThanOrEqual(pair.ddTop);
     }
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
