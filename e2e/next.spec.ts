@@ -23,22 +23,31 @@ test("next board by width", async ({ page }) => {
       }),
     );
     expect(boxes, `@${width}`).toHaveLength(3);
-    const pair = await page.locator(".plan-facts dt").first().evaluate((dt) => {
-      const a = dt.getBoundingClientRect();
-      const b = dt.nextElementSibling!.getBoundingClientRect();
-      return { dtTop: a.top, dtBottom: a.bottom, ddTop: b.top };
-    });
+    const pairs = await page.locator(".plan-facts dt").evaluateAll((dts) =>
+      dts.map((dt) => {
+        const a = dt.getBoundingClientRect();
+        const b = dt.nextElementSibling!.getBoundingClientRect();
+        return { dtTop: a.top, dtBottom: a.bottom, ddTop: b.top };
+      }),
+    );
+    expect(pairs, `@${width}`).toHaveLength(next.facts.length);
     if (width >= 1024) {
       for (const b of boxes) expect(Math.abs(b.top - boxes[0].top), `@${width}`).toBeLessThanOrEqual(1);
-      expect(Math.abs(pair.ddTop - pair.dtTop), `@${width}`).toBeLessThanOrEqual(4);
+      for (const p of pairs) expect(Math.abs(p.ddTop - p.dtTop), `@${width}`).toBeLessThanOrEqual(4);
     } else {
-      // Stacked items touch: the second starts where the first ends.
-      expect(boxes[1].top, `@${width}`).toBeGreaterThanOrEqual(boxes[0].bottom);
-      expect(pair.dtBottom, `@${width}`).toBeLessThanOrEqual(pair.ddTop);
+      // Stacked items touch: each starts where the one above ends.
+      for (let i = 1; i < boxes.length; i++)
+        expect(boxes[i].top, `@${width} item ${i + 1}`).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
+      for (const p of pairs) expect(p.dtBottom, `@${width}`).toBeLessThanOrEqual(p.ddTop);
     }
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     expect(fits, `@${width}`).toBe(true);
   }
+});
+
+test("next zero has denominator", async ({ page }) => {
+  await page.goto("/next");
+  await expect(page.locator(".plan-board + p.note")).toContainText("지어낸 답 0은 1차 함정 5문항");
 });
 
 test("next fits at 320", async ({ page }) => {
