@@ -7,6 +7,7 @@ import pyeobom from "../content/pyeobom.json";
 import revisions from "../content/revisions.json";
 import tests from "../content/tests.json";
 import troubleshooting from "../content/troubleshooting.json";
+import next from "../content/next.json";
 
 const refsByPath: [string, { id: number; links: { href: string }[] }[]][] = [
   ["/specs", specs.refs],
@@ -14,6 +15,7 @@ const refsByPath: [string, { id: number; links: { href: string }[] }[]][] = [
   ["/pyeobom/revisions", revisions.refs],
   ["/pyeobom/tests", tests.refs],
   ["/pyeobom/troubleshooting", troubleshooting.refs],
+  ["/next", next.refs],
 ];
 
 const subpagePaths = ["/pyeobom/revisions", "/pyeobom/tests", "/pyeobom/troubleshooting"];
@@ -141,7 +143,7 @@ test("support links troubleshooting", async ({ page }) => {
 });
 
 test("no colon headers", async ({ page }) => {
-  for (const path of ["/pyeobom", ...subpagePaths, "/support", "/specs"]) {
+  for (const path of ["/pyeobom", ...subpagePaths, "/support", "/specs", "/next"]) {
     await page.goto(path);
     const texts = await page.locator("main p, main li").allInnerTexts();
     expect(texts.filter((t) => /^\S{1,8}:/.test(t.trim())), path).toEqual([]);
@@ -206,7 +208,7 @@ test("marks same size", async ({ page }) => {
 
 test("body lines near 40 characters", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ["/pyeobom", ...subpagePaths, "/specs", "/support"]) {
+  for (const path of ["/pyeobom", ...subpagePaths, "/specs", "/support", "/next"]) {
     await page.goto(path);
     const over = await page.locator(".panel p, .panel li, .panel dd").evaluateAll((els) =>
       els
