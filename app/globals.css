@@ -154,10 +154,45 @@ a {
   white-space: nowrap;
 }
 
+/* Ref marks: light grey superscript, underline only on hover; the box shows the evidence item (DESIGN 모양). */
 .ref-mark {
+  margin-left: 2px;
+  color: var(--sub);
   font-size: var(--fs-source);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 0;
+}
+
+.ref-mark a {
+  text-decoration: none;
+}
+
+.ref-mark a:hover {
+  text-decoration: underline;
+}
+
+.ref-pop {
+  position: absolute;
+  max-width: 320px;
+  padding: 16px;
+  border-radius: var(--radius-btn);
+  background: var(--ink);
+  color: var(--panel);
+  font-size: var(--fs-source);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.ref-pop p {
+  margin: 0;
+}
+
+.ref-pop-title {
+  font-weight: 600;
+}
+
+.ref-pop a {
+  color: inherit;
 }
 
 .refs {

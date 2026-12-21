@@ -5,8 +5,10 @@ import next from "@/content/next.json";
 // JSON rows mix lines with and without `ref`; read them through these types (PR 8 계획 Task 2).
 type Line = { text: string; ref?: number };
 type Build = { when: string; title: string; text: string; metric: string; ref?: number };
+type Fact = { label: string; lines: Line[] };
 
 const builds: Build[] = next.builds;
+const facts: Fact[] = next.facts;
 const Ref = ({ id }: { id?: number }) => (id ? <RefMark id={id} /> : null);
 
 export default function Page() {
@@ -32,11 +34,11 @@ export default function Page() {
       </p>
       <h2 className="visually-hidden">{next.factsTitle}</h2>
       <dl className="plan-facts">
-        {next.facts.map((f) => (
+        {facts.map((f) => (
           <div key={f.label}>
             <dt>{f.label}</dt>
             <dd>
-              {(f.lines as Line[]).map((l) => (
+              {f.lines.map((l) => (
                 <p key={l.text}>
                   {l.text}
                   <Ref id={l.ref} />
