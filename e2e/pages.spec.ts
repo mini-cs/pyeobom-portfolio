@@ -38,7 +38,6 @@ test("page end shows previous and next", async ({ page }) => {
 const foldPages: { path: string; counts: number[] }[] = [
   { path: "/pyeobom/tests", counts: [2, 2] },
   { path: "/pyeobom/troubleshooting", counts: [2, 2, 2] },
-  { path: "/specs", counts: [specs.postings.length - 1] },
 ];
 
 test("subpage folds", async ({ page }) => {
@@ -59,11 +58,6 @@ test("subpage folds", async ({ page }) => {
       await expect(lines.first(), where).toBeVisible();
       await expect(fold.locator("summary"), where).toHaveText("접기", { useInnerText: true });
     }
-    if (counts.length === 1) {
-      await page.reload();
-      await folds.locator("summary").press("Enter");
-      await expect(folds.locator("li").first(), path).toBeVisible();
-    }
   }
 });
 
@@ -72,7 +66,7 @@ const lineCounts = [
   { path: "/pyeobom/revisions", folds: 2, li: 13, dt: 15 },
   { path: "/pyeobom/tests", folds: 2, li: 12, dt: 6 },
   { path: "/pyeobom/troubleshooting", folds: 3, li: 9, dt: 6 },
-  { path: "/specs", folds: 1, li: 17, dt: 2 },
+  { path: "/specs", folds: 0, li: 17, dt: 2 },
 ];
 
 test("first line stays out of the fold", async ({ page }) => {
@@ -110,8 +104,23 @@ test("first line stays out of the fold", async ({ page }) => {
   }
 });
 
+test("compared postings are all in view", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/specs");
+    await expect(page.locator(".panel details"), `@${width}`).toHaveCount(0);
+    const list = page.locator(".panel h2", { hasText: specs.postingsTitle }).locator("+ ul");
+    await expect(list.locator("li"), `@${width}`).toHaveText(specs.postings);
+    const seen = await list.evaluate((ul) => ({
+      shown: [...ul.children].every((li) => li.checkVisibility()),
+      under: Math.round(ul.getBoundingClientRect().top - ul.previousElementSibling!.getBoundingClientRect().bottom),
+    }));
+    expect(seen, `@${width}`).toEqual({ shown: true, under: 16 });
+  }
+});
+
 test("fold line is a grey band", async ({ page }) => {
-  for (const [path, width] of [["/pyeobom/tests", 1440], ["/pyeobom/tests", 390], ["/specs", 1440], ["/pyeobom", 390], ["/pyeobom", 1023]] as const) {
+  for (const [path, width] of [["/pyeobom/tests", 1440], ["/pyeobom/tests", 390], ["/pyeobom", 390], ["/pyeobom", 1023]] as const) {
     const at = `${path} @${width}`;
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
