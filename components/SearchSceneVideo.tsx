@@ -15,14 +15,20 @@ export function SearchScene({ children }: { children: ReactNode }) {
   return <SceneContext.Provider value={{ paused, setPaused }}>{children}</SceneContext.Provider>;
 }
 
-export function VideoToggle({ className }: { className?: string }) {
+export function PlayPauseIcon({ paused }: { paused: boolean }) {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+      {paused ? <path d="M4 2l10 6-10 6z" /> : <path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" />}
+    </svg>
+  );
+}
+
+export function VideoToggle() {
   const { paused, setPaused } = useContext(SceneContext);
   if (paused === null) return null;
   return (
-    <button type="button" className={className} onClick={() => setPaused(!paused)}>
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-        {paused ? <path d="M4 2l10 6-10 6z" /> : <path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" />}
-      </svg>
+    <button type="button" className="icon-button" onClick={() => setPaused(!paused)}>
+      <PlayPauseIcon paused={paused} />
       <span className="visually-hidden">{paused ? "영상 재생" : "영상 멈춤"}</span>
     </button>
   );

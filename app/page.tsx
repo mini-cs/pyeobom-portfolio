@@ -50,7 +50,7 @@ export default function Home() {
                 펴봄
               </span>
               <span className={styles.actions}>
-                <VideoToggle className={styles.toggle} />
+                <VideoToggle />
                 <a className={styles.link} href="https://pyeobom.help">
                   pyeobom.help
                 </a>
