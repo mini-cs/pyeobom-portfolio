@@ -156,7 +156,7 @@ test("no colon headers", async ({ page }) => {
 test("label sits above value", async ({ page }) => {
   const cases = [
     { path: "/specs", count: specs.competencies.filter((c) => c.missing.length > 0).length },
-    { path: "/pyeobom", count: 1 },
+    { path: "/pyeobom#process", count: 1 },
     { path: "/pyeobom/revisions", count: 5 },
     { path: "/pyeobom/tests", count: 1 },
     { path: "/pyeobom/troubleshooting", count: 2 },
@@ -167,6 +167,7 @@ test("label sits above value", async ({ page }) => {
       await page.goto(path);
       await openFolds(page);
       const lists = page.locator(".panel dl.pair");
+      await expect(lists.first(), `${path} @${width}`).toBeVisible();
       await expect(lists, `${path} @${width}`).toHaveCount(count);
       const gaps = await lists.evaluateAll((dls) =>
         dls.flatMap((dl) =>
@@ -211,8 +212,11 @@ test("marks same size", async ({ page }) => {
 
 test("body lines near 40 characters", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ["/pyeobom", ...subpagePaths, "/specs", "/support", "/next"]) {
+  // The case page shows one step at a time at this width; a hidden one has no width to measure.
+  const casePages = pyeobom.index.map((i) => `/pyeobom#${i.id}`);
+  for (const path of [...casePages, ...subpagePaths, "/specs", "/support", "/next"]) {
     await page.goto(path);
+    if (path.includes("#")) await expect(page.locator(path.slice(path.indexOf("#"))), path).toBeVisible();
     await openFolds(page);
     const over = await page.locator(".panel p, .panel li, .panel dd").evaluateAll((els) =>
       els

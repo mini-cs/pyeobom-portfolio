@@ -175,7 +175,7 @@ test("revision screens stage", async ({ page }) => {
 test("link rows", async ({ page }) => {
   const rows: Record<string, string[]> = {
     "/support": [`a[href="${support.aiLink.href}"]`, 'a[href^="mailto:"]', 'a[href^="https://github.com/"]'],
-    "/pyeobom": [`#lessons a[href="${pyeobom.lessons.link.href}"]`],
+    "/pyeobom#lessons": [`#lessons a[href="${pyeobom.lessons.link.href}"]`],
   };
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -212,9 +212,11 @@ test("link rows", async ({ page }) => {
       );
       const outside = lines.filter((l) => !l.folded).map((l) => l.width);
       expect(outside, `${path} @${width}`).toEqual(Array(path === "/support" ? 3 : 5).fill("1px"));
-      if (path === "/pyeobom") {
-        expect(lines.filter((l) => l.folded).map((l) => l.width), `${path} @${width}`).toEqual(["0px"]);
-        await expect(page.locator("#lessons details"), `${path} @${width}`).toHaveCSS("border-bottom-width", "1px");
+      if (path !== "/support") {
+        // From 1024px the fold has no line of its own, so the row keeps its line.
+        const [row, fold] = width >= 1024 ? ["1px", "0px"] : ["0px", "1px"];
+        expect(lines.filter((l) => l.folded).map((l) => l.width), `${path} @${width}`).toEqual([row]);
+        await expect(page.locator("#lessons details"), `${path} @${width}`).toHaveCSS("border-bottom-width", fold);
       }
     }
   }

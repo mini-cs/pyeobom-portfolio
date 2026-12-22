@@ -22,6 +22,8 @@ test("case sections in order", async ({ page }) => {
     await page.goto("/pyeobom");
     const ids = await page.locator(".case > section[id]").evaluateAll((els) => els.map((e) => e.id));
     expect(ids, `@${width}`).toEqual(caseOrder);
+    // From 1024px one step shows at a time (case-pages.spec.ts).
+    if (width >= 1024) continue;
     const tops = await page.evaluate((order) => order.map((id) => document.getElementById(id)!.getBoundingClientRect().top), caseOrder);
     expect(tops, `@${width}`).toEqual([...tops].sort((a, b) => a - b));
   }
@@ -47,7 +49,7 @@ const folds = { problem: 3, role: 3, process: 8, lessons: 2 };
 const leadSteps = ["problem", "role", "process", "result", "lessons"] as const;
 
 test("lead and fold", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1023, height: 900 });
   await page.goto("/pyeobom");
   for (const id of leadSteps) {
     const lead = (pyeobom[id] as { lead?: string }).lead;
@@ -86,8 +88,9 @@ const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0];
 test("more rows", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/pyeobom");
+    await page.goto("/pyeobom#more");
     const rows = page.locator("#more a");
+    await expect(rows.first(), `@${width}`).toBeVisible();
     await expect(rows, `@${width}`).toHaveCount(5);
     const hrefs = await rows.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     expect(hrefs).toEqual([...subChapters.map((c) => c.href), "https://pyeobom.help", "https://github.com/mini-cs/pyeobom"]);
@@ -108,10 +111,10 @@ test("more rows", async ({ page }) => {
 });
 
 test("line above each step", async ({ page }) => {
-  for (const width of [1440, 390]) {
+  for (const width of [1023, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/pyeobom");
-    const gap = width === 1440 ? "48px" : "32px";
+    const gap = width === 1023 ? "48px" : "32px";
     for (const id of rowSteps) {
       const step = page.locator(`#${id}`);
       await expect(step, `${id} @${width}`).toHaveCSS("border-top", "1px solid rgb(213, 218, 224)");
@@ -127,6 +130,8 @@ test("step rows by width", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/pyeobom");
     for (const id of rowSteps) {
+      if (width >= 1024) await page.goto(`/pyeobom#${id}`);
+      await expect(page.locator(`#${id}`), `${id} @${width}`).toBeVisible();
       const h2 = await box(page, `#${id} > h2`);
       const body = await box(page, `#${id} > .step-body`);
       if (width >= 1024) expect(h2.right, `${id} @${width}`).toBeLessThan(body.left);
@@ -261,15 +266,6 @@ test("step index on wide screens", async ({ page }) => {
   }
 });
 
-test("step index follows scroll", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/pyeobom");
-  await page.locator("#result").evaluate((e) => e.scrollIntoView({ block: "start" }));
-  const nav = indexNav(page);
-  await expect(nav.locator('a[aria-current="location"]')).toHaveText(["결과"]);
-  await expect(nav).toBeInViewport();
-});
-
 test("other chapters have no step index", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const path of ["/specs", "/support"]) {
@@ -294,21 +290,6 @@ test("answer list not narrow", async ({ page }) => {
   await page.goto("/pyeobom");
   // At 1024 a list beside the phone would be about 252px (about ten characters a line), so it goes under the picture.
   expect((await box(page, "#answer ol")).top).toBeGreaterThanOrEqual((await box(page, "#answer .shot")).bottom);
-});
-
-test("step index at top", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/pyeobom");
-  await expect(indexNav(page).locator('a[aria-current="location"]')).toHaveText([pyeobom.index[0].label]);
-});
-
-test("step index at bottom", async ({ page }) => {
-  for (const [width, height] of [[1440, 900], [1280, 800], [1024, 768]]) {
-    await page.setViewportSize({ width, height });
-    await page.goto("/pyeobom");
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(indexNav(page).locator('a[aria-current="location"]'), `${width}x${height}`).toHaveText([pyeobom.index.at(-1)!.label]);
-  }
 });
 
 const zoomButton = (page: Page) => page.getByRole("button", { name: pyeobom.answer.zoomLabel });
