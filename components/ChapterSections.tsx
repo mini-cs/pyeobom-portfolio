@@ -8,7 +8,7 @@ import Zoom from "@/components/Zoom";
 
 export type SectionItem = { text: string; ref?: number };
 export type SectionPair = { label: string; text: string; ref?: number };
-export type SectionScreen = { caption: string; src: string; width: number; height: number; alt: string; zoomLabel: string; ref?: number };
+export type SectionScreen = { caption: string; src: string; width: number; height: number; alt: string; zoomLabel: string; ref?: number; fill?: string };
 export type ChapterSection = {
   title: string;
   date?: string;
@@ -36,6 +36,30 @@ function Pairs({ pairs, className = "pair" }: { pairs: SectionPair[]; className?
         </Fragment>
       ))}
     </dl>
+  );
+}
+
+// Phone pictures on a grey stage, name above each. All take the shape of the tallest one:
+// a shorter capture stays whole at the top and `fill` (its own background) covers the rest. The zoom window shows the capture as it is.
+function Screens({ screens, closeLabel }: { screens: SectionScreen[]; closeLabel: string }) {
+  const tallest = screens.reduce((a, b) => (b.height / b.width > a.height / a.width ? b : a));
+  const aspectRatio = `${tallest.width} / ${tallest.height}`;
+  return (
+    <div className="screens">
+      {screens.map((sc) => (
+        <figure key={sc.src}>
+          <figcaption>
+            {sc.caption}
+            <Ref id={sc.ref} />
+          </figcaption>
+          <Zoom label={sc.zoomLabel} closeLabel={closeLabel} src={sc.src} alt={sc.alt} width={sc.width} height={sc.height}>
+            <IPhoneFrame className="screens-frame">
+              <Image src={sc.src} alt={sc.alt} width={sc.width} height={sc.height} style={{ aspectRatio, background: sc.fill }} />
+            </IPhoneFrame>
+          </Zoom>
+        </figure>
+      ))}
+    </div>
   );
 }
 
@@ -96,23 +120,7 @@ export default function ChapterSections({ sections }: { sections: ChapterSection
                 rows={s.table.rows.map((row) => Object.fromEntries(row.map((cell, i) => [`c${i}`, cell])))}
               />
             )}
-            {s.screens && (
-              <div className="screens">
-                {s.screens.map((sc) => (
-                  <figure key={sc.src}>
-                    <Zoom label={sc.zoomLabel} closeLabel={s.closeLabel ?? ""} src={sc.src} alt={sc.alt} width={sc.width} height={sc.height}>
-                      <IPhoneFrame className="screens-frame">
-                        <Image src={sc.src} alt={sc.alt} width={sc.width} height={sc.height} />
-                      </IPhoneFrame>
-                    </Zoom>
-                    <figcaption className="note">
-                      {sc.caption}
-                      <Ref id={sc.ref} />
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
+            {s.screens && <Screens screens={s.screens} closeLabel={s.closeLabel ?? ""} />}
             {s.notes?.map((n) => (
               <p key={n.text} className="note">
                 {n.text}

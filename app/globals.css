@@ -212,12 +212,16 @@ a {
   padding-left: 24px;
 }
 
-/* Sub-chapter phone pictures: side by side 48px apart (as on the cover), each min(300px, 100%) like the case page .shot. */
+/* Screens side by side on a grey stage (DESIGN 모양, 개정 이력 화면 비교): stacked up to 1023px, two columns from 1024px. */
 .screens {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
   gap: 48px;
   margin-top: 16px;
+  padding: 48px;
+  border-radius: var(--radius-btn);
+  background: var(--bg);
 }
 
 .screens figure {
@@ -229,8 +233,29 @@ a {
   width: 100%;
 }
 
+.screens .screens-frame img {
+  object-fit: contain;
+  object-position: top;
+}
+
 .screens figcaption {
-  margin-top: 8px;
+  margin-bottom: 16px;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 360px));
+    align-items: start;
+    justify-content: center;
+    gap: 64px;
+  }
+
+  .screens figure {
+    width: auto;
+  }
 }
 
 /* Step index: wide screens only, follows the page down; the section now in view is ink 800 (DESIGN 모양, 케이스 쪽). */
@@ -440,7 +465,7 @@ a {
   display: none;
 }
 
-.fold[open] .chevron {
+.fold[open] > summary .chevron {
   transform: rotate(180deg);
 }
 
@@ -457,7 +482,7 @@ a {
   stroke-linejoin: round;
 }
 
-/* More: two groups of rows (site pages, outside links); the whole row is the link. */
+/* Link rows: the case page end (two groups) and links that stand alone; the whole row is the link. */
 .panel .more-list {
   margin: 16px 0 0;
   padding: 0;
@@ -793,6 +818,10 @@ a {
 
   .rev:has(+ .rev)::before {
     content: none;
+  }
+
+  .screens {
+    padding: 32px 16px;
   }
 
   /* Short pages: the page end (contents + bar) goes down to the screen bottom. */

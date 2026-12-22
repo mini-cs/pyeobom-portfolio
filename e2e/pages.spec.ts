@@ -199,6 +199,8 @@ test("link rows", async ({ page }) => {
         await expect(row, where).toHaveCount(1);
         await expect(row, where).toHaveClass("more-row");
         await expect(row, where).toHaveCSS("text-decoration-line", "none");
+        // Points right even inside an open fold, whose own chevron is turned over.
+        await expect(row.locator(".chevron"), where).toHaveCSS("transform", "none");
         const box = (await row.boundingBox())!;
         expect(box.height, where).toBeGreaterThanOrEqual(48);
         const body = await page.locator(".panel").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
