@@ -34,7 +34,7 @@
 
 .side {
   flex: none;
-  /* 320px in the mockup splits "백엔/드" in Gothic A1 17px (321.4px line). */
+  /* Pretendard 17px: the longest strengths line is 293.3px. On a 320px screen (16px, 280px box) it stays one line (276px). Measured 12/22. */
   width: 352px;
   padding-bottom: 8px;
 }

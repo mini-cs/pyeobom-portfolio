@@ -10,7 +10,7 @@
 
 ## 기술 스택
 
-Next.js(App Router, TypeScript) 정적 내보내기(`output: "export"`) → `out/` 폴더를 Cloudflare Workers 정적 자산으로 배포(`wrangler.jsonc`). 서버 기능 · API · DB · 로그인 없음. 글꼴은 `@fontsource/gothic-a1`(같은 주소에서 제공). 테스트는 Playwright(화면) + `node --test`(스크립트).
+Next.js(App Router, TypeScript) 정적 내보내기(`output: "export"`) → `out/` 폴더를 Cloudflare Workers 정적 자산으로 배포(`wrangler.jsonc`). 서버 기능 · API · DB · 로그인 없음. 글꼴은 npm `pretendard` 1.3.9의 나눠 받기 파일(같은 주소에서 제공). 테스트는 Playwright(화면) + `node --test`(스크립트).
 
 ## 폴더 구조
 

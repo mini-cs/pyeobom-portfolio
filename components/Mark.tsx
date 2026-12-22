@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// Verdict mark drawn as a line shape so ○ △ × are the same size (Gothic A1's × glyph is about half the size).
+// Verdict mark drawn as a line shape so ○ △ × are the same size (in Pretendard 400 the × glyph is about 0.6 of ○: 46 vs 79px wide at 100px, measured 12/22).
 const shapes: Record<string, ReactNode> = {
   "○": <circle cx="8" cy="8" r="6.5" />,
   "△": <path d="M8 1.5 L14.5 14 H1.5 Z" />,
