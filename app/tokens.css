@@ -34,3 +34,10 @@
     --gutter: 20px;
   }
 }
+
+/* At 320px the title box is 280px; at 36px the second line needs 286.2px (3 lines), at 34px 270.3px. Measured 12/22. */
+@media (max-width: 359px) {
+  :root {
+    --fs-hero: 34px;
+  }
+}
