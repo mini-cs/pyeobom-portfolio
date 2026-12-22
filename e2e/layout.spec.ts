@@ -84,7 +84,8 @@ test("font is Pretendard", async ({ page }) => {
   expect(result.chars).toBeGreaterThan(0);
   expect(result.missing).toEqual([]);
   expect(result.loaded).toBe(true);
-  expect(result.family.startsWith('"Pretendard"')).toBe(true);
+  // Chrome drops the quotes around a one-word family name.
+  expect(result.family.split(",")[0].replace(/"/g, "").trim()).toBe("Pretendard");
   expect(result.otherFaces).toBe(0);
 });
 
