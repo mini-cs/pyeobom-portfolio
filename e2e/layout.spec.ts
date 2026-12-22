@@ -55,12 +55,13 @@ test("no request leaves the site", async ({ page }) => {
   expect([...origins]).toEqual([new URL(page.url()).origin]);
 });
 
-test("font is Gothic A1", async ({ page }) => {
+test("font is Pretendard", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     await document.fonts.ready;
-    const gothic = [...document.fonts].filter((f) => f.family.replace(/"/g, "") === "Gothic A1");
-    // fontsource subsets overlap, so document.fonts.check() can be false while the drawn subset is loaded.
+    const faces = [...document.fonts];
+    const pretendard = faces.filter((f) => f.family.replace(/"/g, "") === "Pretendard");
+    // Subset files overlap, so document.fonts.check() can be false while the drawn subset is loaded.
     // Instead: every h1 character has a loaded 800 subset whose unicode-range covers it.
     const covers = (range: string, code: number) =>
       range.split(",").some((part) => {
@@ -69,19 +70,22 @@ test("font is Gothic A1", async ({ page }) => {
         const end = parseInt(hi.replace(/\?/g, "F"), 16);
         return code >= start && code <= end;
       });
-    const loaded800 = gothic.filter((f) => f.weight === "800" && f.status === "loaded");
+    const loaded800 = pretendard.filter((f) => f.weight === "800" && f.status === "loaded");
     const chars = [...(document.querySelector("h1")?.textContent ?? "")].filter((c) => c.trim());
     return {
       missing: chars.filter((c) => !loaded800.some((f) => covers(f.unicodeRange, c.codePointAt(0)!))),
       chars: chars.length,
-      loaded: gothic.some((f) => f.status === "loaded"),
+      loaded: pretendard.some((f) => f.status === "loaded"),
+      // Every face is Pretendard, so the old font is not loaded at all.
+      otherFaces: faces.length - pretendard.length,
       family: getComputedStyle(document.body).fontFamily,
     };
   });
   expect(result.chars).toBeGreaterThan(0);
   expect(result.missing).toEqual([]);
   expect(result.loaded).toBe(true);
-  expect(result.family.startsWith('"Gothic A1"')).toBe(true);
+  expect(result.family.startsWith('"Pretendard"')).toBe(true);
+  expect(result.otherFaces).toBe(0);
 });
 
 test("text visible when fonts blocked", async ({ page }) => {
