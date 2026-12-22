@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import PageEnd from "@/components/PageEnd";
+import PageNav from "@/components/PageNav";
 import RefPopover from "@/components/RefPopover";
 import { RefList, type RefItem } from "@/components/Refs";
 import { nextAction, readingOrder } from "@/content/chapters";
 
-// Chapter page shell: one white panel (title, lead, body, evidence list), then the page end.
+// Chapter page shell: one white panel (title, lead, body, evidence list, previous/next), then the page end.
 // With `index`, the panel gets a left column for it on wide screens (hidden at 1023px and below).
 export default function Chapter({
   href,
@@ -28,6 +29,7 @@ export default function Chapter({
       {children}
       <RefList refs={refs} />
       {refs.length > 0 && <RefPopover refs={refs} />}
+      <PageNav href={href} />
     </>
   );
   return (

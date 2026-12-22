@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
-// 16px chevron for the fold line and the more rows; the same line weight in both places (DESIGN 모양, 케이스 쪽).
-export function Chevron({ dir }: { dir: "down" | "right" }) {
+const chevrons = { down: "M3.5 6 L8 10.5 L12.5 6", left: "M10 3.5 L5.5 8 L10 12.5", right: "M6 3.5 L10.5 8 L6 12.5" };
+
+// 16px chevron for the fold line, the more rows and the page end; the same line weight everywhere (DESIGN 모양, 케이스 쪽).
+export function Chevron({ dir }: { dir: keyof typeof chevrons }) {
   return (
     <svg className="chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-      <path d={dir === "down" ? "M3.5 6 L8 10.5 L12.5 6" : "M6 3.5 L10.5 8 L6 12.5"} />
+      <path d={chevrons[dir]} />
     </svg>
   );
 }

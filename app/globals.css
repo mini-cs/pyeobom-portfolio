@@ -287,6 +287,12 @@ a {
   margin-top: 48px;
 }
 
+/* A line between the steps, the same space above and below it; none above the first one. */
+.case .step + .step {
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+
 .case .step > h2 {
   margin-top: 0;
 }
@@ -490,6 +496,150 @@ a {
   font-weight: 400;
 }
 
+/* Page end: previous and next page (DESIGN 모양, 쪽 끝). Hidden on phones. */
+.page-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.page-nav a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+.page-nav .page-nav-next {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.page-nav-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-nav-dir {
+  color: var(--sub);
+  font-size: var(--fs-source);
+}
+
+.page-nav-title {
+  font-size: var(--fs-mid);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Revisions timeline (DESIGN 모양, 개정 이력): date and dot | version; stacked on phones. */
+.rev {
+  position: relative;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 8px 32px;
+  margin-top: 40px;
+}
+
+.panel .rev h2 {
+  margin: 0;
+}
+
+.panel .rev-when {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* As tall as the version name line, so the two sit on one line. */
+  height: calc(var(--fs-sub) * 1.2);
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+
+.rev-when::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* From under this dot to the next one, across the 40px between versions. */
+.rev:has(+ .rev)::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: -48px;
+  left: 4px;
+  width: 1px;
+  background: var(--line);
+}
+
+.panel .rev-lead {
+  margin-top: 8px;
+  font-size: var(--fs-mid);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.rev-lead dt {
+  color: var(--sub);
+  font-size: var(--fs-source);
+}
+
+.rev-lead dd {
+  margin: 0;
+}
+
+/* Three figures (DESIGN 모양, 숫자 셋): one row from 1024px, stacked below, where "56분 → 23분" does not fit a third. */
+.panel .figures {
+  max-width: none;
+  margin-top: 32px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.figures > div {
+  padding: 24px 0;
+}
+
+.figures > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.figures dt {
+  color: var(--sub);
+  font-size: var(--fs-source);
+  font-weight: 600;
+}
+
+.figures dd {
+  margin: 8px 0 0;
+  font-size: var(--fs-figure);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1024px) {
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .figures > div + div {
+    padding-left: 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
 /* Wide screens: problem ~ lessons and more put the name in a 200px column; the answer list drops under the phone below 20em (DESIGN 모양, 케이스 쪽). */
 @media (min-width: 1024px) {
   #answer .step-body {
@@ -620,6 +770,27 @@ a {
 @media (max-width: 720px) {
   .panel {
     padding: 24px;
+  }
+
+  .case .step + .step {
+    margin-top: 32px;
+    padding-top: 32px;
+  }
+
+  .page-nav {
+    display: none;
+  }
+
+  .rev {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rev + .rev {
+    margin-top: 32px;
+  }
+
+  .rev:has(+ .rev)::before {
+    content: none;
   }
 
   /* Short pages: the page end (contents + bar) goes down to the screen bottom. */
