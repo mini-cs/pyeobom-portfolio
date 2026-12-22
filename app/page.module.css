@@ -1,7 +1,7 @@
 .cover {
   max-width: calc(var(--width) + var(--gutter) * 2);
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0 var(--gutter) 64px;
 }
 
 .top {
@@ -63,10 +63,8 @@
 
 .panel {
   margin-top: 48px;
-  height: 560px;
-  overflow: hidden;
   background: var(--panel);
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  border-radius: var(--radius-panel);
 }
 
 .panelHead {
@@ -121,15 +119,32 @@
   text-decoration: none;
 }
 
+/* Figures, then phones; side by side from 1280px (DESIGN 모양, 표지 판). */
+.show {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  padding: 0 32px;
+}
+
+/* Bottoms lined up: stretched, the shorter phone showed its black body under the screen. */
 .phones {
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   gap: 48px;
-  margin-top: 8px;
 }
 
-.left {
-  margin-top: 56px;
+.left,
+.right {
+  flex: 0 1 300px;
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  .show {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
 }
 
 /* Tablets: beside the 352px strengths column the title broke into 3 ~ 5 lines, so the column goes under it as one row (DESIGN 모양, 721 ~ 1023px 표지). */
@@ -154,6 +169,11 @@
 }
 
 @media (max-width: 720px) {
+  /* The contents list below brings its own space. */
+  .cover {
+    padding-bottom: 0;
+  }
+
   .top {
     flex-direction: column;
     align-items: stretch;
@@ -169,14 +189,12 @@
     display: none;
   }
 
-  .panel {
-    height: auto;
-    padding-bottom: 24px;
-    border-radius: var(--radius-panel);
-  }
-
   .panelHead {
     padding: 16px 24px;
+  }
+
+  .show {
+    padding: 0 24px;
   }
 
   .left {
@@ -184,6 +202,7 @@
   }
 
   .right {
+    flex: none;
     width: min(300px, 100vw - 72px);
   }
 }

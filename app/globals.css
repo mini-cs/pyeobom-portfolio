@@ -672,6 +672,86 @@ a {
   }
 }
 
+/* Cover panel (DESIGN 모양, 표지 판): figures stacked, in a row from 1024 to 1279px; summary in one, two or four columns. */
+.cover-figures {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.cover-figures > div {
+  padding: 24px 0;
+}
+
+.cover-figures > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.cover-figures dt,
+.cover-figures dd {
+  margin: 0;
+  color: var(--sub);
+  font-size: var(--fs-ui);
+}
+
+.cover-figures dt {
+  font-weight: 600;
+}
+
+.cover-figures .cover-value {
+  margin: 8px 0;
+  color: var(--ink);
+  font-size: var(--fs-figure);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cover-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 32px 32px 0;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-ui);
+}
+
+.cover-summary dt {
+  font-weight: 600;
+}
+
+.cover-summary dd {
+  margin: 8px 0 0;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cover-figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cover-figures > div + div {
+    padding-left: 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 1023px) {
+  .cover-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .cover-summary {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 32px 24px 0;
+  }
+}
+
 /* Wide screens: problem ~ lessons and more put the name in a 200px column; the answer list drops under the phone below 20em (DESIGN 모양, 케이스 쪽). */
 @media (min-width: 1024px) {
   #answer .step-body {

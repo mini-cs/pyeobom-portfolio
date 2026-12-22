@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import CoverFigures from "@/components/CoverFigures";
 import IPhoneFrame from "@/components/IPhoneFrame";
 import PageEnd from "@/components/PageEnd";
 import SearchSceneVideo, { SearchScene, VideoToggle } from "@/components/SearchSceneVideo";
+import cover from "@/content/cover.json";
 import profile from "@/content/profile.json";
+import pyeobom from "@/content/pyeobom.json";
 import styles from "./page.module.css";
 
 const strengths = [
@@ -11,6 +14,9 @@ const strengths = [
   "로그인과 요청 권한을 DB에서 지키는 백엔드",
   "재현해서 원인을 찾는 테스트",
 ];
+
+// The big lines of the case page, as they are.
+const summary = [pyeobom.problem, pyeobom.role, pyeobom.process, pyeobom.lessons];
 
 export default function Home() {
   return (
@@ -50,14 +56,25 @@ export default function Home() {
                 </a>
               </span>
             </div>
-            <div className={styles.phones}>
-              <IPhoneFrame className={styles.left}>
-                <Image src="/media/pyeobom-home.jpg" alt="펴봄 첫 화면" width={750} height={1624} />
-              </IPhoneFrame>
-              <IPhoneFrame className={styles.right}>
-                <SearchSceneVideo />
-              </IPhoneFrame>
+            <div className={styles.show}>
+              <CoverFigures figures={cover.figures} />
+              <div className={styles.phones}>
+                <IPhoneFrame className={styles.left}>
+                  <Image src="/media/pyeobom-home.jpg" alt="펴봄 첫 화면" width={750} height={1624} />
+                </IPhoneFrame>
+                <IPhoneFrame className={styles.right}>
+                  <SearchSceneVideo />
+                </IPhoneFrame>
+              </div>
             </div>
+            <dl className="cover-summary">
+              {summary.map((s) => (
+                <div key={s.title}>
+                  <dt>{s.title}</dt>
+                  <dd>{s.lead}</dd>
+                </div>
+              ))}
+            </dl>
           </SearchScene>
         </section>
       </main>
