@@ -453,7 +453,7 @@ a {
 
 /* More: two groups of rows (site pages, outside links); the whole row is the link. */
 .panel .more-list {
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line);
