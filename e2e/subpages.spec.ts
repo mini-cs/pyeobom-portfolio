@@ -15,7 +15,12 @@ const subpages: { path: string; data: PageData }[] = [
   { path: "/pyeobom/troubleshooting", data: troubleshooting },
 ];
 
-const refPages = [...subpages.map(({ path, data }) => ({ path, refs: data.refs })), { path: "/next", refs: next.refs }, { path: "/pyeobom", refs: pyeobom.refs }, { path: "/specs", refs: specs.refs }];
+const refPages: { path: string; data: { refs: { id: number }[] } }[] = [
+  ...subpages,
+  { path: "/next", data: next },
+  { path: "/pyeobom", data: pyeobom },
+  { path: "/specs", data: specs },
+];
 
 const screens = revisions.sections.flatMap((s) => s.screens ?? []);
 
@@ -66,10 +71,13 @@ test.describe("without script", () => {
 });
 
 test("no orphan refs", async ({ page }) => {
-  for (const { path, refs } of refPages) {
+  for (const { path, data } of refPages) {
     await page.goto(path);
     const used = await page.locator(`sup a[href^="#ref-"]`).evaluateAll((as) => as.map((a) => Number(a.getAttribute("href")!.slice(5))));
-    expect([...new Set(used)].sort((a, b) => a - b), path).toEqual(refs.map((r) => r.id).sort((a, b) => a - b));
+    expect([...new Set(used)].sort((a, b) => a - b), path).toEqual(data.refs.map((r) => r.id).sort((a, b) => a - b));
+    // Every number in the JSON is drawn, repeats included.
+    const wanted = [...JSON.stringify(data).matchAll(/"(?:ref|noteRef)":(\d+)/g)].map((m) => Number(m[1]));
+    expect(used.sort((a, b) => a - b), path).toEqual(wanted.sort((a, b) => a - b));
   }
 });
 
