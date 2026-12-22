@@ -129,6 +129,8 @@ test("step rows by width", async ({ page }) => {
   for (const width of [1440, 1024, 1023, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/pyeobom");
+    // Next rewrites the address once while it starts; a hash set in that moment is lost.
+    if (width >= 1024) await expect(page.locator("html")).toHaveAttribute("data-case-pages", "on");
     for (const id of rowSteps) {
       if (width >= 1024) await page.goto(`/pyeobom#${id}`);
       await expect(page.locator(`#${id}`), `${id} @${width}`).toBeVisible();

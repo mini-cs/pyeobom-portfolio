@@ -296,6 +296,7 @@ const panelTop = (page: Page) => page.locator(".panel").evaluate((e) => e.getBou
 test("back from another chapter returns to the page", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/pyeobom");
+  await expectPage(page, "answer");
   await index(page).getByRole("link", { name: "결과" }).click();
   await index(page).getByRole("link", { name: "더 보기" }).click();
   await expectPage(page, "more");
@@ -361,6 +362,7 @@ test("turning the page closes the zoom window", async ({ page }) => {
 test("crossing 1024px keeps the step", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("/pyeobom");
+  await expectPage(page, "answer");
   await index(page).getByRole("link", { name: "배운 점" }).click();
   await expectPage(page, "lessons");
   await page.setViewportSize({ width: 768, height: 1024 });
