@@ -29,12 +29,12 @@
   font-size: var(--fs-hero);
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.025em;
 }
 
 .side {
   flex: none;
-  /* 320px in the mockup splits "백엔/드" in Gothic A1 17px (321.4px line). */
+  /* Pretendard 17px: the strengths line "로그인과 요청 권한을 DB에서 지키는 백엔드" is 293.3px. On a 320px screen (16px, 280px box) it stays one line (276px). Measured 12/22. */
   width: 352px;
   padding-bottom: 8px;
 }

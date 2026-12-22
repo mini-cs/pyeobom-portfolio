@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import "@fontsource/gothic-a1/400.css";
-import "@fontsource/gothic-a1/600.css";
-import "@fontsource/gothic-a1/800.css";
+import "pretendard/dist/web/static/pretendard-dynamic-subset.css";
 import "./tokens.css";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
