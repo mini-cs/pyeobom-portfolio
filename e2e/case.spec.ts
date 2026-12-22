@@ -1,10 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import { subChapters } from "../content/chapters";
 import pyeobom from "../content/pyeobom.json";
+import revisions from "../content/revisions.json";
+import tests from "../content/tests.json";
+import troubleshooting from "../content/troubleshooting.json";
 
-// HTML (and focus) order follows the wide screen; up to 1023px CSS lifts the summary above the answer.
-const htmlOrder = ["answer", "summary", "problem", "role", "process", "result", "lessons", "more"];
-const phoneOrder = ["summary", "answer", "problem", "role", "process", "result", "lessons", "more"];
+// Same order on every width: HTML, focus and view.
+const caseOrder = ["answer", "problem", "role", "process", "result", "lessons", "more"];
 // Sections drawn as two-column rows (200px name | content) on wide screens: 1 ~ 5 and more.
 const rowSteps = ["problem", "role", "process", "result", "lessons", "more"];
 
@@ -15,20 +17,13 @@ const box = (page: Page, selector: string) =>
   });
 
 test("case sections in order", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/pyeobom");
-  const ids = await page.locator(".case > section[id]").evaluateAll((els) => els.map((e) => e.id));
-  expect(ids).toEqual(htmlOrder);
-  const tops = await page.evaluate((order) => order.map((id) => document.getElementById(id)!.getBoundingClientRect().top), phoneOrder);
-  expect(tops).toEqual([...tops].sort((a, b) => a - b));
-
   for (const width of [1440, 1023, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/pyeobom");
-    const answer = (await box(page, "#answer")).top;
-    const summary = (await box(page, "#summary")).top;
-    if (width >= 1024) expect(answer, `@${width}`).toBeLessThan(summary);
-    else expect(summary, `@${width}`).toBeLessThan(answer);
+    const ids = await page.locator(".case > section[id]").evaluateAll((els) => els.map((e) => e.id));
+    expect(ids, `@${width}`).toEqual(caseOrder);
+    const tops = await page.evaluate((order) => order.map((id) => document.getElementById(id)!.getBoundingClientRect().top), caseOrder);
+    expect(tops, `@${width}`).toEqual([...tops].sort((a, b) => a - b));
   }
 });
 
@@ -37,25 +32,72 @@ test("focus order follows view on wide screens", async ({ page }) => {
   await page.goto("/pyeobom");
   await expect(page.getByRole("button", { name: pyeobom.answer.zoomLabel })).toHaveCount(1);
   const tops = await page.locator(".case").evaluate((c) =>
-    [...c.querySelectorAll("a, button")].filter((e) => !e.closest("dialog")).map((e) => e.getBoundingClientRect().top),
+    // Links inside a closed fold are not drawn; the fold's own line (summary) takes focus instead.
+    [...c.querySelectorAll("a, button, summary")]
+      .filter((e) => !e.closest("dialog") && e.getClientRects().length > 0)
+      .map((e) => e.getBoundingClientRect().top),
   );
   expect(tops.length).toBeGreaterThan(1);
   // Same line within 4px does not count as going back up.
   for (let i = 1; i < tops.length; i++) expect(tops[i], `item ${i}`).toBeGreaterThanOrEqual(tops[i - 1] - 4);
 });
 
-test("summary is label list", async ({ page }) => {
-  for (const width of [390, 1440]) {
+// Bullet lines inside each fold (DESIGN 모양, 케이스 쪽).
+const folds = { problem: 3, role: 3, process: 8, lessons: 2 };
+const leadSteps = ["problem", "role", "process", "result", "lessons"] as const;
+
+test("lead and fold", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom");
+  for (const id of leadSteps) {
+    const lead = (pyeobom[id] as { lead?: string }).lead;
+    expect(typeof lead, id).toBe("string");
+    await expect(page.locator(`#${id} .lead-line`), id).toHaveText(lead!);
+  }
+  for (const [id, n] of Object.entries(folds)) {
+    const details = page.locator(`#${id} details`);
+    await expect(details, id).toHaveCount(1);
+    expect(await details.evaluate((d) => (d as HTMLDetailsElement).open), id).toBe(false);
+    await expect(details.locator("summary"), id).toHaveText(`자세히 보기 · ${n}`, { useInnerText: true });
+    await expect(details.locator("li"), id).toHaveCount(n);
+    await expect(details.locator("li").first(), id).toBeHidden();
+  }
+
+  const role = page.locator("#role details");
+  await role.locator("summary").click();
+  expect(await role.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
+  await expect(role.locator("summary")).toHaveText("접기", { useInnerText: true });
+  await expect(role.locator("li").first()).toBeVisible();
+
+  const problem = page.locator("#problem details");
+  await problem.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  expect(await problem.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
+  await expect(problem.locator("li").first()).toBeVisible();
+
+  await expect(page.locator("#result details")).toHaveCount(0);
+  await expect(page.locator("#result table")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("한눈에");
+});
+
+const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0];
+
+test("more rows", async ({ page }) => {
+  for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/pyeobom");
-    await expect(page.locator("dl.summary dt")).toHaveText(pyeobom.summary.rows.map((r) => r.label));
-    const pairs = await page.locator("dl.summary dt").evaluateAll((dts) =>
-      dts.map((dt) => ({ dt: dt.getBoundingClientRect(), dd: dt.nextElementSibling!.getBoundingClientRect() })),
-    );
-    for (const { dt, dd } of pairs) {
-      if (width === 390) expect(dt.bottom).toBeLessThanOrEqual(dd.top);
-      else expect(Math.abs(dt.top - dd.top)).toBeLessThanOrEqual(4);
-    }
+    const rows = page.locator("#more a");
+    await expect(rows, `@${width}`).toHaveCount(5);
+    const hrefs = await rows.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs).toEqual([...subChapters.map((c) => c.href), "https://pyeobom.help", "https://github.com/mini-cs/pyeobom"]);
+    await expect(rows.locator(".more-title")).toHaveText([...subChapters.map((c) => c.label), "펴봄 서비스", "GitHub"]);
+    await expect(rows.locator(".more-sub")).toHaveText([
+      ...[revisions, tests, troubleshooting].map((p) => firstSentence(p.lead)),
+      "pyeobom.help",
+      "mini-cs/pyeobom",
+    ]);
+    const heights = await rows.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height));
+    for (const h of heights) expect(h, `@${width}`).toBeGreaterThanOrEqual(48);
   }
 });
 
@@ -203,7 +245,7 @@ test("step index follows scroll", async ({ page }) => {
   await page.goto("/pyeobom");
   await page.locator("#result").evaluate((e) => e.scrollIntoView({ block: "start" }));
   const nav = indexNav(page);
-  await expect(nav.locator('a[aria-current="location"]')).toHaveText(["4 결과"]);
+  await expect(nav.locator('a[aria-current="location"]')).toHaveText(["결과"]);
   await expect(nav).toBeInViewport();
 });
 
@@ -220,7 +262,7 @@ test.describe("without script", () => {
 
   test("step index works without script", async ({ page }) => {
     await page.goto("/pyeobom");
-    await indexNav(page).getByRole("link", { name: "3 과정" }).click();
+    await indexNav(page).getByRole("link", { name: "과정" }).click();
     await expect(page).toHaveURL(/#process$/);
     await expect(page.locator("#process")).toBeInViewport();
   });
