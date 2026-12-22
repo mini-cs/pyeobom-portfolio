@@ -290,3 +290,96 @@ test("intro film stops when the page turns", async ({ page }) => {
   await expect(page.locator(".film")).toBeVisible();
   expect((await filmState(page)).paused).toBe(true);
 });
+
+const panelTop = (page: Page) => page.locator(".panel").evaluate((e) => e.getBoundingClientRect().top);
+
+test("back from another chapter returns to the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom");
+  await index(page).getByRole("link", { name: "결과" }).click();
+  await index(page).getByRole("link", { name: "더 보기" }).click();
+  await expectPage(page, "more");
+  await page.locator("#more").getByRole("link", { name: /시험 성적서/ }).click();
+  await expect(page.locator("h1")).toHaveText("시험 성적서");
+  await page.goBack();
+  await expect(page.locator("h1")).toHaveText("펴봄");
+  await expectPage(page, "more", "back from tests");
+  await page.goBack();
+  await expectPage(page, "result", "back once more");
+  // The same for evidence numbers on any other chapter.
+  await page.goto("/specs");
+  await page.locator(".ref-mark a").first().click();
+  await expect(page).toHaveURL(/#ref-/);
+  await page.locator("header").getByRole("link", { name: "출시 예정" }).click();
+  await expect(page.locator("h1")).toHaveText("출시 예정");
+  await page.goBack();
+  await expect(page.locator("h1")).toHaveText("사양 비교표");
+});
+
+test("top menu goes to the first page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const menu = page.locator("header").getByRole("link", { name: "펴봄", exact: true });
+  await page.goto("/pyeobom#result");
+  await expectPage(page, "result");
+  await menu.click();
+  await expectPage(page, "answer", "opened by address");
+  await index(page).getByRole("link", { name: "과정" }).click();
+  await expectPage(page, "process");
+  await menu.click();
+  await expectPage(page, "answer", "opened by the index");
+});
+
+test("current page link and direct address show the panel top", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom#answer");
+  await expectPage(page, "answer");
+  await page.waitForLoadState("networkidle");
+  expect(await panelTop(page), "direct").toBeGreaterThanOrEqual(-1);
+  for (const id of ["answer", "result"]) {
+    await page.goto(`/pyeobom#${id}`);
+    await expectPage(page, id);
+    await index(page).getByRole("link", { name: label(id) }).click();
+    await expect.poll(() => panelTop(page), `${id} again`).toBeGreaterThanOrEqual(-1);
+  }
+});
+
+test("turning the page closes the zoom window", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pyeobom#problem");
+  await expectPage(page, "problem");
+  await index(page).getByRole("link", { name: "이렇게 답해요" }).click();
+  await expectPage(page, "answer");
+  await page.locator(".zoom-open").click();
+  await expect(page.locator("dialog[open]")).toHaveCount(1);
+  await page.goBack();
+  await expectPage(page, "problem");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
+  await expect(page.locator("#problem > h2")).toBeFocused();
+});
+
+test("crossing 1024px keeps the step", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/pyeobom");
+  await index(page).getByRole("link", { name: "배운 점" }).click();
+  await expectPage(page, "lessons");
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.locator("html")).not.toHaveAttribute("data-case-pages", "on");
+  await expect(page.locator("#lessons > h2")).toBeInViewport();
+  // Read back up to the result on the long page, then widen.
+  await page.locator("#result").evaluate((e) => e.scrollIntoView());
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await expectPage(page, "result");
+  await expect(page).toHaveURL(/#result$/);
+  expect(await panelTop(page)).toBeGreaterThanOrEqual(-1);
+});
+
+test("fold band keeps its grey after a tap", async ({ browser, baseURL }) => {
+  const page = await (await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
+  await page.goto("/pyeobom");
+  const line = page.locator("#problem summary");
+  await line.tap();
+  await expect(line).toHaveText("접기", { useInnerText: true });
+  await expect(line).toHaveCSS("background-color", "rgb(241, 243, 245)");
+  await page.context().close();
+});
