@@ -7,28 +7,24 @@
       "label": "이렇게 답해요"
     },
     {
-      "id": "summary",
-      "label": "한눈에"
-    },
-    {
       "id": "problem",
-      "label": "1 문제"
+      "label": "문제"
     },
     {
       "id": "role",
-      "label": "2 역할과 판단"
+      "label": "역할과 판단"
     },
     {
       "id": "process",
-      "label": "3 과정"
+      "label": "과정"
     },
     {
       "id": "result",
-      "label": "4 결과"
+      "label": "결과"
     },
     {
       "id": "lessons",
-      "label": "5 배운 점"
+      "label": "배운 점"
     },
     {
       "id": "more",
@@ -70,46 +66,9 @@
       }
     ]
   },
-  "summary": {
-    "title": "한눈에",
-    "rows": [
-      {
-        "label": "문제",
-        "text": "자취방에 딸려 온 가전은 설명서가 없는 경우가 많아, 막히면 찾는 데 오래 걸려요"
-      },
-      {
-        "label": "역할",
-        "text": "개인 프로젝트로 기획부터 운영까지 맡았어요. 합격 기준과 답 판정은 제가 했어요"
-      },
-      {
-        "label": "과정",
-        "text": "AI가 설계 초안과 구현, 측정을 맡고, 저는 무엇을 만들지와 합격 기준, 병합을 정했어요"
-      },
-      {
-        "label": "결과",
-        "text": "지어낸 답 0%(1차 함정 5문항), 모델 하나 더하는 시간 56분에서 23분으로, 10번 물으면 맞는 답 6.3에서 7.9로"
-      },
-      {
-        "label": "배운 점",
-        "text": "다음에는 사용자 쪽 숫자를 측정 전에 정하고, 자주 어기는 규칙은 처음부터 명령으로 만들어요"
-      },
-      {
-        "label": "링크",
-        "links": [
-          {
-            "text": "pyeobom.help",
-            "href": "https://pyeobom.help"
-          },
-          {
-            "text": "GitHub",
-            "href": "https://github.com/mini-cs/pyeobom"
-          }
-        ]
-      }
-    ]
-  },
   "problem": {
-    "title": "1 문제",
+    "title": "문제",
+    "lead": "자취방에 딸려 온 가전은 설명서가 없는 경우가 많아, 막히면 찾는 데 오래 걸려요",
     "items": [
       {
         "text": "옵션 가전을 쓰는 응답자 대부분이 설명서가 없거나, 있는지 몰랐어요"
@@ -125,7 +84,8 @@
     "noteRef": 3
   },
   "role": {
-    "title": "2 역할과 판단",
+    "title": "역할과 판단",
+    "lead": "개인 프로젝트로 기획부터 운영까지 맡았어요. 합격 기준과 답 판정은 제가 했어요",
     "items": [
       {
         "text": "개인 프로젝트로 기획부터 운영까지 맡았어요. 코드는 AI가 쓰고, 무엇을 만들지와 합격 기준, 답이 맞는지 판정은 제가 했어요",
@@ -142,7 +102,8 @@
     ]
   },
   "process": {
-    "title": "3 과정",
+    "title": "과정",
+    "lead": "AI가 설계 초안과 구현, 측정을 맡고, 저는 무엇을 만들지와 합격 기준, 병합을 정했어요",
     "groups": [
       {
         "label": "만든 방법",
@@ -192,7 +153,8 @@
     ]
   },
   "result": {
-    "title": "4 결과",
+    "title": "결과",
+    "lead": "지어낸 답 0%(1차 함정 5문항), 모델 하나 더하는 시간 56분에서 23분으로, 10번 물으면 맞는 답 6.3에서 7.9로",
     "columns": {
       "when": "언제",
       "what": "무엇",
@@ -236,7 +198,8 @@
     ]
   },
   "lessons": {
-    "title": "5 배운 점",
+    "title": "배운 점",
+    "lead": "다음에는 사용자 쪽 숫자를 측정 전에 정하고, 자주 어기는 규칙은 처음부터 명령으로 만들어요",
     "items": [
       {
         "text": "2차 숫자가 모델 추가 시간 같은 운영 쪽에 몰려, 사용자에게 무엇이 좋아졌는지는 보이지 않았어요. 다음에는 \"10번 물으면 맞는 답 몇 번\" 같은 사용자 쪽 숫자를 측정 전에 함께 정해요",
@@ -254,13 +217,29 @@
   },
   "more": {
     "title": "더 보기",
+    "pages": [
+      {
+        "href": "/pyeobom/revisions",
+        "sub": "펴봄이 판마다 무엇을 바꿨고 왜 바꿨는지예요."
+      },
+      {
+        "href": "/pyeobom/tests",
+        "sub": "펴봄을 어떻게 시험했는지예요."
+      },
+      {
+        "href": "/pyeobom/troubleshooting",
+        "sub": "AI와 일하며 생긴 실수를 어떻게 적고, 어떻게 막으려 했는지예요."
+      }
+    ],
     "links": [
       {
-        "text": "펴봄 서비스 pyeobom.help",
+        "title": "펴봄 서비스",
+        "sub": "pyeobom.help",
         "href": "https://pyeobom.help"
       },
       {
-        "text": "GitHub mini-cs/pyeobom",
+        "title": "GitHub",
+        "sub": "mini-cs/pyeobom",
         "href": "https://github.com/mini-cs/pyeobom"
       }
     ]

@@ -107,18 +107,15 @@ a {
 }
 
 /* Label line, then value line (no colon header, DESIGN 하지 말 것 6). */
-.pair dt,
-.summary dt {
+.pair dt {
   font-weight: 600;
 }
 
-.pair dd,
-.summary dd {
+.pair dd {
   margin: 0;
 }
 
-.pair dd + dt,
-.summary dd + dt {
+.pair dd + dt {
   margin-top: 16px;
 }
 
@@ -280,7 +277,7 @@ a {
   }
 }
 
-/* Case page (/pyeobom). HTML order is the wide-screen order; up to 1023px the summary comes first. */
+/* Case page (/pyeobom). Same order on every width. */
 .case {
   display: flex;
   flex-direction: column;
@@ -400,27 +397,100 @@ a {
   cursor: pointer;
 }
 
-/* At a glance: name beside value from 721px, name line above value at 720px and below. */
-@media (min-width: 721px) {
-  .summary {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 16px 32px;
-  }
-
-  .summary dd + dt {
-    margin-top: 0;
-  }
+/* Case steps: one big line first, the original text folded under it (DESIGN 모양, 케이스 쪽). */
+.panel .lead-line {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.45;
 }
 
-/* Phones and up to 1023px: at a glance first (tab order here differs from the view; 개발일지 12/20 한계). */
-@media (max-width: 1023px) {
-  .case #summary {
-    order: -1;
-  }
+/* Fold line: no script, no motion; only the label for the current state is drawn. */
+.fold {
+  max-width: 40em;
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
-/* Wide screens: 1 ~ 5 and more put the name in a 200px column; the answer list drops under the phone below 20em (DESIGN 모양, 케이스 쪽). */
+.fold summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold[open] .fold-closed,
+.fold:not([open]) .fold-open {
+  display: none;
+}
+
+.fold[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.fold-body {
+  padding-bottom: 24px;
+}
+
+.chevron {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* More: two groups of rows (site pages, outside links); the whole row is the link. */
+.panel .more-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.panel .more-list + .more-list {
+  margin-top: 24px;
+}
+
+.more-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.more-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.more-title {
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.more-sub {
+  color: var(--sub);
+  font-size: var(--fs-ui);
+  font-weight: 400;
+}
+
+/* Wide screens: problem ~ lessons and more put the name in a 200px column; the answer list drops under the phone below 20em (DESIGN 모양, 케이스 쪽). */
 @media (min-width: 1024px) {
   #answer .step-body {
     display: flex;

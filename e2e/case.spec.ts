@@ -32,9 +32,9 @@ test("focus order follows view on wide screens", async ({ page }) => {
   await page.goto("/pyeobom");
   await expect(page.getByRole("button", { name: pyeobom.answer.zoomLabel })).toHaveCount(1);
   const tops = await page.locator(".case").evaluate((c) =>
-    // Links inside a closed fold are not drawn; the fold's own line (summary) takes focus instead.
+    // Links inside a closed fold are not drawn (they still report boxes, so ask checkVisibility); the fold's own line (summary) takes focus instead.
     [...c.querySelectorAll("a, button, summary")]
-      .filter((e) => !e.closest("dialog") && e.getClientRects().length > 0)
+      .filter((e) => !e.closest("dialog") && e.checkVisibility())
       .map((e) => e.getBoundingClientRect().top),
   );
   expect(tops.length).toBeGreaterThan(1);
