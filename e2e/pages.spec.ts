@@ -109,6 +109,25 @@ test("revisions timeline", async ({ page }) => {
   }
 });
 
+test("revision lead within fold width", async ({ page }) => {
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom/revisions");
+    const rights = await page.locator(".rev").evaluateAll((revs) =>
+      revs.map((r) => ({
+        lead: r.querySelector(".rev-lead")!.getBoundingClientRect().right,
+        fold: r.querySelector("details")!.getBoundingClientRect().right,
+      })),
+    );
+    expect(rights, `@${width}`).toHaveLength(versions.length);
+    for (const [i, r] of rights.entries()) {
+      const where = `${versions[i].title} @${width}`;
+      if (width >= 1024) expect(r.lead, where).toBeLessThanOrEqual(r.fold + 1);
+      else expect(Math.max(r.lead, r.fold), where).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test("three figures", async ({ page }) => {
   const highlights = (tests as unknown as { highlights?: { label: string; value: string; ref: number }[] }).highlights;
   expect(highlights).toHaveLength(3);
