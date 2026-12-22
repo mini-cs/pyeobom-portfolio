@@ -132,8 +132,9 @@ test("contact links", async ({ page }) => {
   const mail = page.locator(".panel a[href^=\"mailto:\"]");
   await expect(mail).toHaveCount(1);
   await expect(mail).toHaveAttribute("href", `mailto:${profile.email}`);
-  const github = page.locator(".panel").getByRole("link", { name: profile.github });
-  await expect(github).toHaveAttribute("href", profile.github);
+  const github = page.locator(`.panel a[href="${profile.github}"]`);
+  await expect(github).toHaveCount(1);
+  await expect(github).toHaveAccessibleName(/GitHub/);
   await expect(page.locator(".panel a[target]")).toHaveCount(0);
 });
 
@@ -155,7 +156,6 @@ test("no colon headers", async ({ page }) => {
 test("label sits above value", async ({ page }) => {
   const cases = [
     { path: "/specs", count: specs.competencies.filter((c) => c.missing.length > 0).length },
-    { path: "/support", count: 1 },
     { path: "/pyeobom", count: 1 },
     { path: "/pyeobom/revisions", count: 5 },
     { path: "/pyeobom/tests", count: 1 },

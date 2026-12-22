@@ -59,7 +59,8 @@ test("lead and fold", async ({ page }) => {
     await expect(details, id).toHaveCount(1);
     expect(await details.evaluate((d) => (d as HTMLDetailsElement).open), id).toBe(false);
     await expect(details.locator("summary"), id).toHaveText(`자세히 보기 · ${n}`, { useInnerText: true });
-    await expect(details.locator("li"), id).toHaveCount(n);
+    // The link row under the lessons is not a bullet line.
+    await expect(details.locator("li:not(.more-list li)"), id).toHaveCount(n);
     await expect(details.locator("li").first(), id).toBeHidden();
   }
 

@@ -1,7 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { readingOrder } from "../content/chapters";
+import { openFolds } from "./helpers";
+import pyeobom from "../content/pyeobom.json";
 import revisions from "../content/revisions.json";
 import specs from "../content/specs.json";
+import support from "../content/support.json";
 import tests from "../content/tests.json";
 import troubleshooting from "../content/troubleshooting.json";
 
@@ -125,6 +128,92 @@ test("revision lead within fold width", async ({ page }) => {
       if (width >= 1024) expect(r.lead, where).toBeLessThanOrEqual(r.fold + 1);
       else expect(Math.max(r.lead, r.fold), where).toBeLessThanOrEqual(width);
     }
+  }
+});
+
+test("revision screens stage", async ({ page }) => {
+  for (const width of [1440, 1024, 768, 390]) {
+    const at = `@${width}`;
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom/revisions");
+    const stage = page.locator(".screens");
+    await expect(stage, at).toHaveCSS("background-color", "rgb(241, 243, 245)");
+    const m = await stage.evaluate((s) => {
+      const r = (e: Element) => {
+        const { top, bottom, left, right, height } = e.getBoundingClientRect();
+        return { top, bottom, left, right, height };
+      };
+      return {
+        stage: r(s),
+        figures: [...s.querySelectorAll("figure")].map((f) => ({
+          frame: r(f.querySelector(".screens-frame")!),
+          caption: r(f.querySelector("figcaption")!),
+          captionFirst: f.firstElementChild!.tagName === "FIGCAPTION",
+        })),
+        fits: document.documentElement.scrollWidth <= innerWidth,
+      };
+    });
+    expect(m.figures, at).toHaveLength(2);
+    const [a, b] = m.figures.map((f) => f.frame);
+    expect(Math.abs(a.height - b.height), at).toBeLessThanOrEqual(1);
+    if (width >= 1024) {
+      expect(Math.abs(a.top - b.top), at).toBeLessThanOrEqual(1);
+      expect(a.right, at).toBeLessThan(b.left);
+      expect(Math.abs(a.left - m.stage.left - (m.stage.right - b.right)), at).toBeLessThanOrEqual(1);
+    } else {
+      expect(b.top, at).toBeGreaterThan(a.bottom);
+      for (const f of [a, b]) expect(Math.abs(f.left - m.stage.left - (m.stage.right - f.right)), at).toBeLessThanOrEqual(1);
+    }
+    for (const f of m.figures) {
+      expect(f.captionFirst, at).toBe(true);
+      expect(f.caption.bottom, at).toBeLessThanOrEqual(f.frame.top);
+    }
+    expect(m.fits, at).toBe(true);
+  }
+});
+
+test("link rows", async ({ page }) => {
+  const rows: Record<string, string[]> = {
+    "/support": [`a[href="${support.aiLink.href}"]`, 'a[href^="mailto:"]', 'a[href^="https://github.com/"]'],
+    "/pyeobom": [`#lessons a[href="${pyeobom.lessons.link.href}"]`],
+  };
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, selectors] of Object.entries(rows)) {
+      await page.goto(path);
+      await openFolds(page);
+      // A paragraph or value that is nothing but one link should be a row instead.
+      const bare = await page.locator(".panel p, .panel dd").evaluateAll((els) =>
+        els
+          .filter((e) => !e.closest(".refs, nav"))
+          .filter((e) => {
+            const links = e.querySelectorAll("a");
+            return links.length === 1 && links[0].textContent!.trim() === e.textContent!.trim();
+          })
+          .map((e) => e.tagName),
+      );
+      expect(bare, `${path} @${width}`).toEqual([]);
+      for (const selector of selectors) {
+        const where = `${path} ${selector} @${width}`;
+        const row = page.locator(".panel").locator(selector).and(page.locator(":not(nav a)"));
+        await expect(row, where).toHaveCount(1);
+        await expect(row, where).toHaveClass("more-row");
+        await expect(row, where).toHaveCSS("text-decoration-line", "none");
+        const box = (await row.boundingBox())!;
+        expect(box.height, where).toBeGreaterThanOrEqual(48);
+        const body = await page.locator(".panel").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+        expect(box.width, where).toBeLessThanOrEqual(40 * body + 1);
+      }
+    }
+  }
+});
+
+test("support has no lead", async ({ page }) => {
+  await page.goto("/support");
+  await expect(page.locator(".panel .lead")).toHaveCount(0);
+  for (const path of ["/specs", "/next", "/pyeobom/revisions"]) {
+    await page.goto(path);
+    await expect(page.locator(".panel .lead"), path).toHaveCount(1);
   }
 });
 
