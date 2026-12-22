@@ -34,7 +34,7 @@
 
 .side {
   flex: none;
-  /* Pretendard 17px: the longest strengths line is 293.3px. On a 320px screen (16px, 280px box) it stays one line (276px). Measured 12/22. */
+  /* Pretendard 17px: the strengths line "로그인과 요청 권한을 DB에서 지키는 백엔드" is 293.3px. On a 320px screen (16px, 280px box) it stays one line (276px). Measured 12/22. */
   width: 352px;
   padding-bottom: 8px;
 }
