@@ -1,5 +1,4 @@
 import Chapter from "@/components/Chapter";
-import { FoldRest } from "@/components/Fold";
 import Mark from "@/components/Mark";
 import { RefMark } from "@/components/Refs";
 import StackTable from "@/components/StackTable";
@@ -62,16 +61,11 @@ export default function Page() {
   return (
     <Chapter href="/specs" lead={specs.lead} refs={specs.refs}>
       <h2>{specs.postingsTitle}</h2>
-      <FoldRest
-        lines={specs.postings}
-        list={(postings) => (
-          <ul>
-            {postings.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-        )}
-      />
+      <ul>
+        {specs.postings.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
       <p className="note">{specs.postingsNote}</p>
 
       <h2>{specs.competenciesTitle}</h2>

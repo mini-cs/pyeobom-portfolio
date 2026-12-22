@@ -26,7 +26,7 @@ export default function Fold({ count, rest, children }: { count: number; rest?: 
   );
 }
 
-// Sub-pages and specs (DESIGN 모양): up to two lines are all in view; from three, the first stays out and the rest fold.
+// Sub-pages (DESIGN 모양): up to two lines are all in view; from three, the first stays out and the rest fold.
 export function FoldRest<T>({ lines, list }: { lines: T[]; list: (lines: T[]) => ReactNode }) {
   if (lines.length <= 2) return list(lines);
   return (
