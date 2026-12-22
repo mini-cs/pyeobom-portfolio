@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { openFolds } from "./helpers";
+import pyeobom from "../content/pyeobom.json";
+import specs from "../content/specs.json";
 import revisions from "../content/revisions.json";
 import tests from "../content/tests.json";
 import troubleshooting from "../content/troubleshooting.json";
@@ -12,7 +15,7 @@ const subpages: { path: string; data: PageData }[] = [
   { path: "/pyeobom/troubleshooting", data: troubleshooting },
 ];
 
-const refPages = [...subpages.map(({ path, data }) => ({ path, refs: data.refs })), { path: "/next", refs: next.refs }];
+const refPages = [...subpages.map(({ path, data }) => ({ path, refs: data.refs })), { path: "/next", refs: next.refs }, { path: "/pyeobom", refs: pyeobom.refs }, { path: "/specs", refs: specs.refs }];
 
 const screens = revisions.sections.flatMap((s) => s.screens ?? []);
 
@@ -91,6 +94,7 @@ test("tests table rows", async ({ page }) => {
 test("small samples in small print", async ({ page }) => {
   for (const path of ["/pyeobom/tests", "/next"]) {
     await page.goto(path);
+    await openFolds(page);
     const body = await page.locator(".panel p:not(.note), .panel li, .panel dd, .panel th, .panel td, .panel h2, .panel dt").allInnerTexts();
     expect(body.filter((t) => /\d+명/.test(t)), path).toEqual([]);
     const notes = await page.locator(".panel .note").allInnerTexts();

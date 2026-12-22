@@ -1,0 +1,145 @@
+import { test, expect } from "@playwright/test";
+import { readingOrder } from "../content/chapters";
+import revisions from "../content/revisions.json";
+import specs from "../content/specs.json";
+import tests from "../content/tests.json";
+import troubleshooting from "../content/troubleshooting.json";
+
+type Section = { title: string; date?: string; items?: { text: string }[]; pairs?: { label: string; text: string }[]; notes?: { text: string }[] };
+
+const cover = { href: "/", label: "표지" };
+
+test("page end shows previous and next", async ({ page }) => {
+  for (const [i, { href }] of readingOrder.entries()) {
+    const want = [readingOrder[i - 1] ?? cover, readingOrder[i + 1] ?? cover];
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(href);
+    const nav = page.locator('.panel nav[aria-label="이전 · 다음 쪽"]');
+    await expect(nav, href).toBeVisible();
+    const links = nav.getByRole("link");
+    await expect(links.locator(".page-nav-title"), href).toHaveText(want.map((w) => w.label));
+    await expect(links.locator(".page-nav-dir"), href).toHaveText(["이전", "다음"]);
+    expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute("href"))), href).toEqual(want.map((w) => w.href));
+    const boxes = await links.evaluateAll((as) => as.map((a) => a.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, height: r.height })));
+    for (const b of boxes) expect(b.height, href).toBeGreaterThanOrEqual(48);
+    expect(boxes[0].right, href).toBeLessThanOrEqual(boxes[1].left);
+    // Last thing in the panel.
+    expect(await nav.evaluate((n) => n.nextElementSibling === null), href).toBe(true);
+    await page.setViewportSize({ width: 721, height: 900 });
+    await expect(nav, `${href} @721`).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(nav, `${href} @390`).toBeHidden();
+  }
+});
+
+const foldPages: { path: string; counts: number[] }[] = [
+  { path: "/pyeobom/tests", counts: [3, 1, 2, 3] },
+  { path: "/pyeobom/troubleshooting", counts: (troubleshooting.sections as Section[]).map((s) => (s.items ?? s.pairs)!.length) },
+  { path: "/specs", counts: [specs.postings.length] },
+];
+
+test("subpage folds", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const { path, counts } of foldPages) {
+    await page.goto(path);
+    const folds = page.locator(".panel details");
+    await expect(folds.locator("summary"), path).toHaveText(counts.map((n) => `자세히 보기 · ${n}`), { useInnerText: true });
+    for (const [i, n] of counts.entries()) {
+      const fold = folds.nth(i);
+      const where = `${path} fold ${i + 1}`;
+      const lines = fold.locator("li, dt");
+      await expect(lines, where).toHaveCount(n);
+      await expect(lines.first(), where).toBeHidden();
+      // Mouse and keyboard in turn.
+      if (i % 2 === 0) await fold.locator("summary").click();
+      else await fold.locator("summary").press("Enter");
+      await expect(lines.first(), where).toBeVisible();
+      await expect(fold.locator("summary"), where).toHaveText("접기", { useInnerText: true });
+    }
+    if (counts.length === 1) {
+      await page.reload();
+      await folds.locator("summary").press("Enter");
+      await expect(folds.locator("li").first(), path).toBeVisible();
+    }
+  }
+});
+
+test("limits stay in view", async ({ page }) => {
+  for (const { path, sections } of [
+    { path: "/pyeobom/tests", sections: tests.sections as Section[] },
+    { path: "/pyeobom/troubleshooting", sections: troubleshooting.sections as Section[] },
+  ]) {
+    await page.goto(path);
+    for (const n of sections.flatMap((s) => s.notes ?? [])) await expect(page.locator(".panel .note", { hasText: n.text }), path).toBeVisible();
+  }
+  await page.goto("/pyeobom/tests");
+  await expect(page.locator(".panel table")).toBeVisible();
+  await page.goto("/specs");
+  await expect(page.getByText(specs.postingsNote)).toBeVisible();
+});
+
+const versions = (revisions.sections as Section[]).filter((s) => s.date);
+
+test("revisions timeline", async ({ page }) => {
+  expect(versions).toHaveLength(5);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom/revisions");
+    const revs = page.locator(".rev");
+    await expect(revs, `@${width}`).toHaveCount(5);
+    for (const [i, v] of versions.entries()) {
+      const where = `${v.title} @${width}`;
+      const rev = revs.nth(i);
+      const [first, ...rest] = v.pairs!;
+      await expect(rev.locator(".rev-lead dt"), where).toHaveText(first.label);
+      await expect(rev.locator(".rev-lead dd"), where).toBeVisible();
+      await expect(rev.locator(".rev-lead dd"), where).toContainText(first.text);
+      expect(await rev.locator(".rev-lead").evaluate((e) => e.closest("details")), where).toBeNull();
+      await expect(rev.locator("details summary"), where).toHaveText(`자세히 보기 · ${rest.length}`, { useInnerText: true });
+      await expect(rev.locator("details dt"), where).toHaveText(rest.map((p) => p.label));
+      const when = (await rev.locator("time").boundingBox())!;
+      const h2 = (await rev.locator("h2").boundingBox())!;
+      if (width === 1440) expect(when.x + when.width, where).toBeLessThanOrEqual(h2.x);
+      else expect(when.y + when.height, where).toBeLessThanOrEqual(h2.y);
+      // Line down to the next version: wide screens only, none under the last one.
+      const line = await rev.evaluate((e) => getComputedStyle(e, "::before").content !== "none");
+      expect(line, where).toBe(width === 1440 && i < 4);
+    }
+    await expect(page.locator(".rev-lead dd").first()).toHaveCSS("font-size", width === 1440 ? "20px" : "18px");
+  }
+});
+
+test("three figures", async ({ page }) => {
+  const highlights = (tests as unknown as { highlights?: { label: string; value: string; ref: number }[] }).highlights;
+  expect(highlights).toHaveLength(3);
+  for (const width of [1440, 1024, 1023, 721, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom/tests");
+    await page.evaluate(() => document.fonts.ready);
+    const cells = page.locator(".figures > div");
+    await expect(cells.locator("dt"), `@${width}`).toHaveText(highlights!.map((h) => h.label));
+    await expect(cells.locator("dd"), `@${width}`).toHaveText(highlights!.map((h) => `${h.value}${h.ref}`));
+    const boxes = await cells.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, bottom: r.bottom })));
+    if (width >= 1024) for (const b of boxes) expect(Math.abs(b.top - boxes[0].top), `@${width}`).toBeLessThanOrEqual(1);
+    else for (let i = 1; i < 3; i++) expect(boxes[i].top, `@${width}`).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
+    // The value with its ref number stays on one line, inside its cell.
+    const lines = await cells.locator("dd").evaluateAll((dds) => dds.map((d) => Math.round(d.getBoundingClientRect().height / parseFloat(getComputedStyle(d).lineHeight))));
+    expect(lines, `@${width}`).toEqual([1, 1, 1]);
+    await expect(cells.locator("dd").first()).toHaveCSS("font-size", width > 720 ? "40px" : "34px");
+  }
+});
+
+test("table type", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/pyeobom", "/pyeobom/tests", "/specs"]) {
+    await page.goto(path);
+    const head = page.locator(".panel thead th").first();
+    await expect(head, path).toHaveCSS("font-size", "13px");
+    await expect(head, path).toHaveCSS("font-weight", "600");
+    await expect(head, path).toHaveCSS("color", "rgb(91, 99, 110)");
+    // Big figures only in the v2.2 table.
+    const big = path === "/pyeobom/tests";
+    await expect(page.locator(".panel tbody td").last(), path).toHaveCSS("font-size", big ? "22px" : "17px");
+    await expect(page.locator(".panel tbody th").first(), path).toHaveCSS("font-weight", big ? "400" : "600");
+  }
+});

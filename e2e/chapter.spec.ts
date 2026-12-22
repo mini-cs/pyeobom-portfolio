@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readingOrder } from "../content/chapters";
+import { openFolds } from "./helpers";
 import specs from "../content/specs.json";
 import support from "../content/support.json";
 import profile from "../content/profile.json";
@@ -145,6 +146,7 @@ test("support links troubleshooting", async ({ page }) => {
 test("no colon headers", async ({ page }) => {
   for (const path of ["/pyeobom", ...subpagePaths, "/support", "/specs", "/next"]) {
     await page.goto(path);
+    await openFolds(page);
     const texts = await page.locator("main p, main li").allInnerTexts();
     expect(texts.filter((t) => /^\S{1,8}:/.test(t.trim())), path).toEqual([]);
   }
@@ -163,6 +165,7 @@ test("label sits above value", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const { path, count } of cases) {
       await page.goto(path);
+      await openFolds(page);
       const lists = page.locator(".panel dl.pair");
       await expect(lists, `${path} @${width}`).toHaveCount(count);
       const gaps = await lists.evaluateAll((dls) =>
@@ -210,6 +213,7 @@ test("body lines near 40 characters", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const path of ["/pyeobom", ...subpagePaths, "/specs", "/support", "/next"]) {
     await page.goto(path);
+    await openFolds(page);
     const over = await page.locator(".panel p, .panel li, .panel dd").evaluateAll((els) =>
       els
         .map((e) => ({ text: e.textContent!.slice(0, 20), width: e.getBoundingClientRect().width, limit: 40 * parseFloat(getComputedStyle(e).fontSize) + 1 }))

@@ -118,7 +118,7 @@ for (const width of [1440, 390]) {
   });
 }
 
-for (const width of [320, 360, 390, 1024, 1440]) {
+for (const width of [320, 360, 390, 721, 781, 900, 1023, 1024, 1440]) {
   test(`title on two lines at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -131,6 +131,23 @@ for (const width of [320, 360, 390, 1024, 1440]) {
     expect(lines).toBe(2);
   });
 }
+
+test("strengths under the title on tablets", async ({ page }) => {
+  for (const width of [721, 781, 900, 1023, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const title = (await page.locator("h1").boundingBox())!;
+    const list = (await page.locator("main ul").boundingBox())!;
+    const button = (await page.locator("main a", { hasText: "펴봄 설명서 펴기" }).boundingBox())!;
+    if (width >= 1024) {
+      expect(list.x, `@${width}`).toBeGreaterThanOrEqual(title.x + title.width);
+      continue;
+    }
+    expect(list.y, `@${width}`).toBeGreaterThan(title.y + title.height);
+    expect(button.x + button.width, `@${width}`).toBeGreaterThan(list.x + list.width);
+  }
+});
 
 test("phones by width", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

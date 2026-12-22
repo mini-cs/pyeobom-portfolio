@@ -106,6 +106,21 @@ test("more rows", async ({ page }) => {
   }
 });
 
+test("line above each step", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom");
+    const gap = width === 1440 ? "48px" : "32px";
+    for (const id of rowSteps) {
+      const step = page.locator(`#${id}`);
+      await expect(step, `${id} @${width}`).toHaveCSS("border-top", "1px solid rgb(213, 218, 224)");
+      await expect(step, `${id} @${width}`).toHaveCSS("margin-top", gap);
+      await expect(step, `${id} @${width}`).toHaveCSS("padding-top", gap);
+    }
+    await expect(page.locator("#answer"), `@${width}`).toHaveCSS("border-top-width", "0px");
+  }
+});
+
 test("step rows by width", async ({ page }) => {
   for (const width of [1440, 1024, 1023, 390]) {
     await page.setViewportSize({ width, height: 900 });
