@@ -59,7 +59,8 @@ test("lead and fold", async ({ page }) => {
     await expect(details, id).toHaveCount(1);
     expect(await details.evaluate((d) => (d as HTMLDetailsElement).open), id).toBe(false);
     await expect(details.locator("summary"), id).toHaveText(`자세히 보기 · ${n}`, { useInnerText: true });
-    await expect(details.locator("li"), id).toHaveCount(n);
+    // The link row under the lessons is not a bullet line.
+    await expect(details.locator("li:not(.more-list li)"), id).toHaveCount(n);
     await expect(details.locator("li").first(), id).toBeHidden();
   }
 
@@ -103,6 +104,21 @@ test("more rows", async ({ page }) => {
       const gap = (await box(page, "#more .more-list >> nth=0")).top - (await box(page, "#more > h2")).bottom;
       expect(gap, `@${width}`).toBeGreaterThanOrEqual(16);
     }
+  }
+});
+
+test("line above each step", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pyeobom");
+    const gap = width === 1440 ? "48px" : "32px";
+    for (const id of rowSteps) {
+      const step = page.locator(`#${id}`);
+      await expect(step, `${id} @${width}`).toHaveCSS("border-top", "1px solid rgb(213, 218, 224)");
+      await expect(step, `${id} @${width}`).toHaveCSS("margin-top", gap);
+      await expect(step, `${id} @${width}`).toHaveCSS("padding-top", gap);
+    }
+    await expect(page.locator("#answer"), `@${width}`).toHaveCSS("border-top-width", "0px");
   }
 });
 

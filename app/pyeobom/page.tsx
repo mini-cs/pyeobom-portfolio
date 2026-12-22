@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import AnswerShot from "@/components/AnswerShot";
 import Chapter from "@/components/Chapter";
-import Fold, { Chevron } from "@/components/Fold";
+import Fold from "@/components/Fold";
+import MoreRow from "@/components/MoreRow";
 import { RefMark } from "@/components/Refs";
 import StackTable from "@/components/StackTable";
 import StepIndex from "@/components/StepIndex";
@@ -35,32 +35,6 @@ function Step({ id, title, lead, row, children }: { id: string; title: string; l
         {children}
       </div>
     </section>
-  );
-}
-
-// One more row: name, one line under it, chevron on the right; the whole row is the link (site pages through Link).
-function MoreRow({ href, title, sub }: { href: string; title: string; sub: string }) {
-  const inner = (
-    <>
-      <span className="more-text">
-        <span className="more-title">{title}</span>
-        <span className="more-sub">{sub}</span>
-      </span>
-      <Chevron dir="right" />
-    </>
-  );
-  return (
-    <li>
-      {href.startsWith("/") ? (
-        <Link className="more-row" href={href}>
-          {inner}
-        </Link>
-      ) : (
-        <a className="more-row" href={href}>
-          {inner}
-        </a>
-      )}
-    </li>
   );
 }
 
@@ -137,9 +111,9 @@ export default function Page() {
         <Step id="lessons" title={lessons.title} lead={lessons.lead} row>
           <Fold count={lessons.items.length}>
             <Items items={lessons.items} />
-            <p>
-              <Link href={lessons.link.href}>{lessons.link.text}</Link>
-            </p>
+            <ul className="more-list">
+              <MoreRow href={lessons.link.href} title={lessons.link.text} />
+            </ul>
           </Fold>
         </Step>
         <Step id="more" title={more.title} row>

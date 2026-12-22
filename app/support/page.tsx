@@ -1,11 +1,11 @@
-import Link from "next/link";
 import Chapter from "@/components/Chapter";
+import MoreRow from "@/components/MoreRow";
 import profile from "@/content/profile.json";
 import support from "@/content/support.json";
 
 export default function Page() {
   return (
-    <Chapter href="/support" lead={support.lead}>
+    <Chapter href="/support">
       <h2>{support.aboutTitle}</h2>
       <p className="person">{profile.name}</p>
       {support.about.map((p) => (
@@ -23,21 +23,15 @@ export default function Page() {
           <li key={p}>{p}</li>
         ))}
       </ul>
-      <p>
-        <Link href={support.aiLink.href}>{support.aiLink.text}</Link>
-      </p>
+      <ul className="more-list">
+        <MoreRow href={support.aiLink.href} title={support.aiLink.text} />
+      </ul>
 
       <h2>{support.contactTitle}</h2>
-      <dl className="pair">
-        <dt>{support.contactLabels.email}</dt>
-        <dd>
-          <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        </dd>
-        <dt>{support.contactLabels.github}</dt>
-        <dd>
-          <a href={profile.github}>{profile.github}</a>
-        </dd>
-      </dl>
+      <ul className="more-list">
+        <MoreRow href={`mailto:${profile.email}`} title={support.contactLabels.email} sub={profile.email} />
+        <MoreRow href={profile.github} title={support.contactLabels.github} sub={profile.github.replace("https://", "")} />
+      </ul>
     </Chapter>
   );
 }

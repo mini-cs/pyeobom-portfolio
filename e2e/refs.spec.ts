@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openFolds } from "./helpers";
 
 // The box script attaches after load; hover or Tab before that opens nothing.
 async function open(page: Page, path: string) {
@@ -70,10 +71,11 @@ test.describe("desktop", () => {
       await page.setViewportSize({ width, height: 800 });
       for (const path of paths) {
         await open(page, path);
+        await openFolds(page);
         const marks = page.locator(".ref-mark a");
         let seen = 0;
         for (const mark of await marks.all()) {
-          if (!(await mark.isVisible())) continue;
+          await expect(mark, path).toBeVisible();
           seen++;
           const id = (await mark.getAttribute("href"))!.replace("#ref-", "");
           const where = `${path} @${width} 근거 ${id}`;

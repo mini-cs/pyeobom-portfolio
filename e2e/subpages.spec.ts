@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { openFolds } from "./helpers";
+import pyeobom from "../content/pyeobom.json";
+import specs from "../content/specs.json";
 import revisions from "../content/revisions.json";
 import tests from "../content/tests.json";
 import troubleshooting from "../content/troubleshooting.json";
@@ -12,7 +15,12 @@ const subpages: { path: string; data: PageData }[] = [
   { path: "/pyeobom/troubleshooting", data: troubleshooting },
 ];
 
-const refPages = [...subpages.map(({ path, data }) => ({ path, refs: data.refs })), { path: "/next", refs: next.refs }];
+const refPages: { path: string; data: { refs: { id: number }[] } }[] = [
+  ...subpages,
+  { path: "/next", data: next },
+  { path: "/pyeobom", data: pyeobom },
+  { path: "/specs", data: specs },
+];
 
 const screens = revisions.sections.flatMap((s) => s.screens ?? []);
 
@@ -63,10 +71,13 @@ test.describe("without script", () => {
 });
 
 test("no orphan refs", async ({ page }) => {
-  for (const { path, refs } of refPages) {
+  for (const { path, data } of refPages) {
     await page.goto(path);
     const used = await page.locator(`sup a[href^="#ref-"]`).evaluateAll((as) => as.map((a) => Number(a.getAttribute("href")!.slice(5))));
-    expect([...new Set(used)].sort((a, b) => a - b), path).toEqual(refs.map((r) => r.id).sort((a, b) => a - b));
+    expect([...new Set(used)].sort((a, b) => a - b), path).toEqual(data.refs.map((r) => r.id).sort((a, b) => a - b));
+    // Every number in the JSON is drawn, repeats included.
+    const wanted = [...JSON.stringify(data).matchAll(/"(?:ref|noteRef)":(\d+)/g)].map((m) => Number(m[1]));
+    expect(used.sort((a, b) => a - b), path).toEqual(wanted.sort((a, b) => a - b));
   }
 });
 
@@ -91,6 +102,7 @@ test("tests table rows", async ({ page }) => {
 test("small samples in small print", async ({ page }) => {
   for (const path of ["/pyeobom/tests", "/next"]) {
     await page.goto(path);
+    await openFolds(page);
     const body = await page.locator(".panel p:not(.note), .panel li, .panel dd, .panel th, .panel td, .panel h2, .panel dt").allInnerTexts();
     expect(body.filter((t) => /\d+명/.test(t)), path).toEqual([]);
     const notes = await page.locator(".panel .note").allInnerTexts();

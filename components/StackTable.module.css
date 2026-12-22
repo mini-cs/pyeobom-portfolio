@@ -17,10 +17,30 @@
   padding-right: 0;
 }
 
-.table thead th,
+.table thead th {
+  color: var(--sub);
+  font-size: var(--fs-source);
+  font-weight: 600;
+}
+
 .table tbody th {
   font-size: var(--fs-ui);
   font-weight: 600;
+}
+
+.table.numeric tbody th {
+  font-weight: 400;
+}
+
+.numeric th,
+.numeric td {
+  vertical-align: baseline;
+}
+
+.numeric td {
+  font-size: var(--fs-cell);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .table p:first-child {
