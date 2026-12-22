@@ -505,6 +505,11 @@ a {
   text-decoration: none;
 }
 
+/* The last row in a fold: the fold's own bottom line closes it. */
+.fold-body > .more-list:last-child > li:last-child > .more-row {
+  border-bottom: 0;
+}
+
 .more-text {
   display: flex;
   flex-direction: column;
