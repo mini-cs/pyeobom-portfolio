@@ -36,9 +36,9 @@ test("page end shows previous and next", async ({ page }) => {
 });
 
 const foldPages: { path: string; counts: number[] }[] = [
-  { path: "/pyeobom/tests", counts: [3, 1, 2, 3] },
-  { path: "/pyeobom/troubleshooting", counts: (troubleshooting.sections as Section[]).map((s) => (s.items ?? s.pairs)!.length) },
-  { path: "/specs", counts: [specs.postings.length] },
+  { path: "/pyeobom/tests", counts: [2, 2] },
+  { path: "/pyeobom/troubleshooting", counts: [2, 2, 2] },
+  { path: "/specs", counts: [specs.postings.length - 1] },
 ];
 
 test("subpage folds", async ({ page }) => {
@@ -46,7 +46,7 @@ test("subpage folds", async ({ page }) => {
   for (const { path, counts } of foldPages) {
     await page.goto(path);
     const folds = page.locator(".panel details");
-    await expect(folds.locator("summary"), path).toHaveText(counts.map((n) => `자세히 보기 · ${n}`), { useInnerText: true });
+    await expect(folds.locator("summary"), path).toHaveText(counts.map((n) => `나머지 ${n}개 더 보기`), { useInnerText: true });
     for (const [i, n] of counts.entries()) {
       const fold = folds.nth(i);
       const where = `${path} fold ${i + 1}`;
@@ -63,6 +63,84 @@ test("subpage folds", async ({ page }) => {
       await page.reload();
       await folds.locator("summary").press("Enter");
       await expect(folds.locator("li").first(), path).toBeVisible();
+    }
+  }
+});
+
+// li and dt per page on main before PR 14 (628c9e8): moving lines out of the folds must not lose any.
+const lineCounts = [
+  { path: "/pyeobom/revisions", folds: 2, li: 13, dt: 15 },
+  { path: "/pyeobom/tests", folds: 2, li: 12, dt: 6 },
+  { path: "/pyeobom/troubleshooting", folds: 3, li: 9, dt: 6 },
+  { path: "/specs", folds: 1, li: 17, dt: 2 },
+];
+
+test("first line stays out of the fold", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const { path, folds, li, dt } of lineCounts) {
+      const at = `${path} @${width}`;
+      await page.goto(path);
+      await expect(page.locator(".panel details"), at).toHaveCount(folds);
+      const seen = await page.locator(".panel details").evaluateAll((ds) =>
+        ds.map((d) => {
+          const list = d.previousElementSibling!;
+          const last = list.getBoundingClientRect();
+          return {
+            shown: list.checkVisibility() ? list.querySelectorAll("li, dt").length : 0,
+            sameList: list.tagName === d.querySelector("ul, dl")!.tagName,
+            under: Math.round(last.top - list.previousElementSibling!.getBoundingClientRect().bottom),
+            gap: Math.round(d.getBoundingClientRect().top - last.bottom),
+            folded: d.querySelectorAll("li, dt").length,
+          };
+        }),
+      );
+      for (const s of seen) {
+        expect(s, at).toMatchObject({ shown: 1, sameList: true, under: 16, gap: 24 });
+        expect(s.folded, at).toBeGreaterThanOrEqual(2);
+      }
+      // Lists of one or two lines are not folded: every section shows something under its title.
+      const empty = await page.locator(".panel h2").evaluateAll((hs) => hs.filter((h) => !h.nextElementSibling?.checkVisibility() || h.nextElementSibling.tagName === "DETAILS").map((h) => h.textContent));
+      expect(empty, at).toEqual([]);
+      await openFolds(page);
+      await expect(page.locator(".panel li"), at).toHaveCount(li);
+      await expect(page.locator(".panel dt"), at).toHaveCount(dt);
+      for (const line of await page.locator(".panel li, .panel dt").all()) await expect(line, at).toBeVisible();
+    }
+  }
+});
+
+test("fold line is a grey band", async ({ page }) => {
+  for (const [path, width] of [["/pyeobom/tests", 1440], ["/pyeobom/tests", 390], ["/specs", 1440], ["/pyeobom", 390], ["/pyeobom", 1023]] as const) {
+    const at = `${path} @${width}`;
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path);
+    const fold = page.locator(".panel details").first();
+    const line = fold.locator("summary");
+    if (path === "/pyeobom") await expect(line, at).toHaveText("자세히 보기 · 3", { useInnerText: true });
+    for (const e of [fold, line]) for (const side of ["top", "bottom"]) await expect(e, at).toHaveCSS(`border-${side}-width`, "0px");
+    await expect(line, at).toHaveCSS("background-color", "rgb(241, 243, 245)");
+    await expect(line, at).toHaveCSS("border-radius", "8px");
+    await expect(line, at).toHaveCSS("padding-left", "16px");
+    await expect(line, at).toHaveCSS("padding-right", "16px");
+    await expect(line, at).toHaveCSS("transition-duration", "0s");
+    expect((await line.boundingBox())!.height, at).toBeGreaterThanOrEqual(48);
+    await line.hover();
+    await expect(line, at).toHaveCSS("background-color", "rgb(213, 218, 224)");
+    await line.click();
+    await page.mouse.move(1, 1);
+    await expect(line, at).toHaveText("접기", { useInnerText: true });
+    await expect(line, at).toHaveCSS("background-color", "rgb(241, 243, 245)");
+  }
+});
+
+test("no overflow on folded pages", async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const { path } of lineCounts) {
+      await page.goto(path);
+      await openFolds(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} @${width}`).toBe(true);
     }
   }
 });
@@ -94,12 +172,15 @@ test("revisions timeline", async ({ page }) => {
       const where = `${v.title} @${width}`;
       const rev = revs.nth(i);
       const [first, ...rest] = v.pairs!;
+      const folded = rest.length > 2 ? rest.slice(1) : [];
       await expect(rev.locator(".rev-lead dt"), where).toHaveText(first.label);
       await expect(rev.locator(".rev-lead dd"), where).toBeVisible();
       await expect(rev.locator(".rev-lead dd"), where).toContainText(first.text);
       expect(await rev.locator(".rev-lead").evaluate((e) => e.closest("details")), where).toBeNull();
-      await expect(rev.locator("details summary"), where).toHaveText(`자세히 보기 · ${rest.length}`, { useInnerText: true });
-      await expect(rev.locator("details dt"), where).toHaveText(rest.map((p) => p.label));
+      await expect(rev.locator("details summary"), where).toHaveText(folded.length ? [`나머지 ${folded.length}개 더 보기`] : [], { useInnerText: true });
+      await expect(rev.locator("details dt"), where).toHaveText(folded.map((p) => p.label));
+      await expect(rev.locator(".pair dt"), where).toHaveText(rest.map((p) => p.label));
+      await expect(rev.locator(".pair dt").first(), where).toBeVisible();
       const when = (await rev.locator("time").boundingBox())!;
       const h2 = (await rev.locator("h2").boundingBox())!;
       if (width === 1440) expect(when.x + when.width, where).toBeLessThanOrEqual(h2.x);
@@ -119,7 +200,8 @@ test("revision lead within fold width", async ({ page }) => {
     const rights = await page.locator(".rev").evaluateAll((revs) =>
       revs.map((r) => ({
         lead: r.querySelector(".rev-lead")!.getBoundingClientRect().right,
-        fold: r.querySelector("details")!.getBoundingClientRect().right,
+        // The fold line, or the list as wide as it where nothing is folded.
+        fold: (r.querySelector("details") ?? r.querySelector(".pair"))!.getBoundingClientRect().right,
       })),
     );
     expect(rights, `@${width}`).toHaveLength(versions.length);
@@ -206,17 +288,15 @@ test("link rows", async ({ page }) => {
         const body = await page.locator(".panel").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
         expect(box.width, where).toBeLessThanOrEqual(40 * body + 1);
       }
-      // A row that ends a fold leaves the closing line to the fold; every other row keeps its own.
+      // Every row draws its own line, the last one in a fold too; the fold has none.
       const lines = await page.locator(".panel .more-row").evaluateAll((as) =>
         as.map((a) => ({ folded: !!a.closest("details"), width: getComputedStyle(a).borderBottomWidth })),
       );
       const outside = lines.filter((l) => !l.folded).map((l) => l.width);
       expect(outside, `${path} @${width}`).toEqual(Array(path === "/support" ? 3 : 5).fill("1px"));
       if (path !== "/support") {
-        // From 1024px the fold has no line of its own, so the row keeps its line.
-        const [row, fold] = width >= 1024 ? ["1px", "0px"] : ["0px", "1px"];
-        expect(lines.filter((l) => l.folded).map((l) => l.width), `${path} @${width}`).toEqual([row]);
-        await expect(page.locator("#lessons details"), `${path} @${width}`).toHaveCSS("border-bottom-width", fold);
+        expect(lines.filter((l) => l.folded).map((l) => l.width), `${path} @${width}`).toEqual(["1px"]);
+        await expect(page.locator("#lessons details"), `${path} @${width}`).toHaveCSS("border-bottom-width", "0px");
       }
     }
   }
