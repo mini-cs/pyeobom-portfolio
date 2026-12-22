@@ -106,6 +106,23 @@ a {
   font-size: var(--fs-source);
 }
 
+/* Outlined icon button, not the one ink button of the screen (DESIGN.md 모양). */
+.icon-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Label line, then value line (no colon header, DESIGN 하지 말 것 6). */
 .pair dt {
   font-weight: 600;
@@ -322,6 +339,119 @@ a {
   margin-top: 0;
 }
 
+/* Intro film (DESIGN 모양, 케이스 쪽): under the lead, above the first step. */
+.film {
+  max-width: 40em;
+  margin: 32px 0 0;
+}
+
+.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-btn);
+}
+
+.film video:not([controls]) {
+  cursor: pointer;
+}
+
+.film figcaption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: var(--fs-ui);
+}
+
+.film-name,
+.film-length {
+  display: block;
+}
+
+.film-name {
+  font-weight: 600;
+}
+
+.film-length {
+  color: var(--sub);
+}
+
+/* One step at a time (DESIGN 모양, 쪽 넘기기): html[data-case-pages] is set by script from 1024px. */
+.step[hidden] {
+  display: none;
+}
+
+html[data-case-pages] .case .step {
+  margin-top: 48px;
+  padding-top: 0;
+  border-top: 0;
+  /* Taller than anything above a step: the browser's own jump to the address ends at the page top. */
+  scroll-margin-top: 2000px;
+}
+
+/* Folds are open here, without their band. */
+html[data-case-pages] .case .fold {
+  margin-top: 0;
+}
+
+html[data-case-pages] .case .fold > summary {
+  display: none;
+}
+
+html[data-case-pages] .case .fold-body {
+  padding-bottom: 0;
+}
+
+.page-turn {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-ui);
+}
+
+.page-turn a {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  background: var(--panel);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.page-turn .page-turn-next {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.page-turn-count {
+  grid-column: 2;
+  color: var(--sub);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-case-pages] .turned {
+    animation: page-turn-in 0.25s ease-out;
+  }
+}
+
+@keyframes page-turn-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
 /* This is how it answers: phone (300px, narrower on small phones) and the numbered list under it. */
 .shot {
   width: min(300px, 100%);
@@ -435,12 +565,10 @@ a {
   line-height: 1.45;
 }
 
-/* Fold line: no script, no motion; only the label for the current state is drawn. */
+/* Fold line, a grey band: no script, no motion; only the label for the current state is drawn. */
 .fold {
   max-width: 40em;
   margin-top: 24px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
 }
 
 .fold summary {
@@ -449,11 +577,21 @@ a {
   align-items: center;
   gap: 16px;
   min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-btn);
+  background: var(--bg);
   font-size: var(--fs-ui);
   font-weight: 600;
   line-height: 1.2;
   list-style: none;
   cursor: pointer;
+}
+
+/* Mouse only: on a phone the color would stay after a tap. */
+@media (hover: hover) {
+  .fold summary:hover {
+    background: var(--line);
+  }
 }
 
 .fold summary::-webkit-details-marker {
@@ -503,11 +641,6 @@ a {
   padding: 16px 0;
   border-bottom: 1px solid var(--line);
   text-decoration: none;
-}
-
-/* The last row in a fold: the fold's own bottom line closes it. */
-.fold-body > .more-list:last-child > li:last-child > .more-row {
-  border-bottom: 0;
 }
 
 .more-text {
@@ -672,6 +805,86 @@ a {
   }
 }
 
+/* Cover panel (DESIGN 모양, 표지 판): figures stacked, in a row from 1024 to 1279px; summary in one, two or four columns. */
+.cover-figures {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.cover-figures > div {
+  padding: 24px 0;
+}
+
+.cover-figures > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.cover-figures dt,
+.cover-figures dd {
+  margin: 0;
+  color: var(--sub);
+  font-size: var(--fs-ui);
+}
+
+.cover-figures dt {
+  font-weight: 600;
+}
+
+.cover-figures .cover-value {
+  margin: 8px 0;
+  color: var(--ink);
+  font-size: var(--fs-figure);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cover-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 32px 32px 0;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-ui);
+}
+
+.cover-summary dt {
+  font-weight: 600;
+}
+
+.cover-summary dd {
+  margin: 8px 0 0;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cover-figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cover-figures > div + div {
+    padding-left: 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 1023px) {
+  .cover-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .cover-summary {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 32px 24px 0;
+  }
+}
+
 /* Wide screens: problem ~ lessons and more put the name in a 200px column; the answer list drops under the phone below 20em (DESIGN 모양, 케이스 쪽). */
 @media (min-width: 1024px) {
   #answer .step-body {
@@ -802,6 +1015,10 @@ a {
 @media (max-width: 720px) {
   .panel {
     padding: 24px;
+  }
+
+  .film + .case .step:first-child {
+    margin-top: 32px;
   }
 
   .case .step + .step {

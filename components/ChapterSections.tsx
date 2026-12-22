@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Fragment } from "react";
-import Fold from "@/components/Fold";
+import { FoldRest } from "@/components/Fold";
 import IPhoneFrame from "@/components/IPhoneFrame";
 import { RefMark } from "@/components/Refs";
 import StackTable from "@/components/StackTable";
@@ -63,7 +63,7 @@ function Screens({ screens, closeLabel }: { screens: SectionScreen[]; closeLabel
   );
 }
 
-// Dated section: date on the timeline, then the first pair as the big line and the rest folded (DESIGN 모양, 개정 이력).
+// Dated section: date on the timeline, then the first pair as the big line and the rest by the fold rule (DESIGN 모양, 개정 이력).
 function Version({ title, date, when, pairs = [] }: ChapterSection) {
   const rest = pairs.slice(1);
   return (
@@ -74,18 +74,14 @@ function Version({ title, date, when, pairs = [] }: ChapterSection) {
       <div>
         <h2>{title}</h2>
         <Pairs pairs={pairs.slice(0, 1)} className="rev-lead" />
-        {rest.length > 0 && (
-          <Fold count={rest.length}>
-            <Pairs pairs={rest} />
-          </Fold>
-        )}
+        {rest.length > 0 && <FoldRest lines={rest} list={(pairs) => <Pairs pairs={pairs} />} />}
       </div>
     </section>
   );
 }
 
 // Sub-chapter body drawn from JSON: each section is a heading and then, in this order,
-// folded list → folded label/value list → table → phone pictures → small print. Tables and small print are never folded.
+// list → label/value list (both by the fold rule) → table → phone pictures → small print. Tables and small print are never folded.
 export default function ChapterSections({ sections }: { sections: ChapterSection[] }) {
   return (
     <>
@@ -96,22 +92,21 @@ export default function ChapterSections({ sections }: { sections: ChapterSection
           <section key={s.title}>
             <h2>{s.title}</h2>
             {s.items && (
-              <Fold count={s.items.length}>
-                <ul>
-                  {s.items.map((i) => (
-                    <li key={i.text}>
-                      {i.text}
-                      <Ref id={i.ref} />
-                    </li>
-                  ))}
-                </ul>
-              </Fold>
+              <FoldRest
+                lines={s.items}
+                list={(items) => (
+                  <ul>
+                    {items.map((i) => (
+                      <li key={i.text}>
+                        {i.text}
+                        <Ref id={i.ref} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              />
             )}
-            {s.pairs && (
-              <Fold count={s.pairs.length}>
-                <Pairs pairs={s.pairs} />
-              </Fold>
-            )}
+            {s.pairs && <FoldRest lines={s.pairs} list={(pairs) => <Pairs pairs={pairs} />} />}
             {s.table && (
               <StackTable
                 caption={s.title}

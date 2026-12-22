@@ -1,5 +1,21 @@
 {
   "lead": "가전 설명서를 대신 펴서, 근거 쪽과 함께 답하는 서비스예요.",
+  "film": {
+    "name": "펴봄 소개 영상",
+    "length": "24초, 소리 있음",
+    "play": "소개 영상 재생",
+    "pause": "소개 영상 멈춤",
+    "label": "말하듯 물어본 질문에 펴봄이 그 모델의 공식 설명서에서 답을 찾고, 근거가 사용설명서 몇 쪽인지 원문과 함께 보여 준 뒤, 10번 물으면 맞는 답 6.3에서 7.9로 늘었다는 결과로 끝나는 24초 영상",
+    "src": "/media/pyeobom-intro.mp4",
+    "poster": "/media/pyeobom-intro-poster.jpg",
+    "width": 1920,
+    "height": 1080
+  },
+  "turn": {
+    "label": "쪽 넘기기",
+    "prev": "이전 쪽",
+    "next": "다음 쪽"
+  },
   "indexTitle": "이 쪽 차례",
   "index": [
     {

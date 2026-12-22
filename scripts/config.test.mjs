@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -27,6 +27,15 @@ test("wrangler serves out folder", () => {
 
 test("node version pinned", () => {
   assert.equal(read(".node-version").trim(), "24");
+});
+
+test("public files fit the Workers asset limit", () => {
+  // 25 MiB per static asset file: developers.cloudflare.com/workers/platform/limits
+  const dir = new URL("../public/", import.meta.url);
+  const files = readdirSync(dir, { recursive: true }).map((f) => [f, statSync(new URL(f.replaceAll("\\", "/"), dir))]);
+  assert.ok(files.length > 0);
+  const over = files.filter(([, s]) => s.isFile() && s.size > 25 * 1024 * 1024).map(([f]) => f);
+  assert.deepEqual(over, []);
 });
 
 test("design sentence ends", () => {

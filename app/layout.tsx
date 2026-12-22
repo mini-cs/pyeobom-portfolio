@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "pretendard/dist/web/static/pretendard-dynamic-subset.css";
 import "./tokens.css";
 import "./globals.css";
+import HashHistory from "@/components/HashHistory";
 import SiteHeader from "@/components/SiteHeader";
 import profile from "@/content/profile.json";
 
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
       <body>
+        <HashHistory />
         <SiteHeader />
         {children}
       </body>

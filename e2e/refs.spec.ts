@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import pyeobom from "../content/pyeobom.json";
 import { openFolds } from "./helpers";
 
 // The box script attaches after load; hover or Tab before that opens nothing.
@@ -66,13 +67,16 @@ test.describe("desktop", () => {
   test("ref box inside viewport", async ({ page }) => {
     test.setTimeout(120_000);
     // /support has no ref marks.
-    const paths = ["/pyeobom", "/pyeobom/revisions", "/pyeobom/tests", "/pyeobom/troubleshooting", "/specs", "/next"];
+    // The case page shows one step at a time; "더 보기" has no marks.
+    const casePages = pyeobom.index.filter((i) => i.id !== "more").map((i) => `/pyeobom#${i.id}`);
+    const paths = [...casePages, "/pyeobom/revisions", "/pyeobom/tests", "/pyeobom/troubleshooting", "/specs", "/next"];
     for (const width of [1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       for (const path of paths) {
         await open(page, path);
+        if (path.includes("#")) await expect(page.locator(path.slice(path.indexOf("#"))), path).toBeVisible();
         await openFolds(page);
-        const marks = page.locator(".ref-mark a");
+        const marks = page.locator(".ref-mark a:visible");
         let seen = 0;
         for (const mark of await marks.all()) {
           await expect(mark, path).toBeVisible();
