@@ -118,6 +118,20 @@ for (const width of [1440, 390]) {
   });
 }
 
+for (const width of [320, 360, 390, 1024, 1440]) {
+  test(`title on two lines at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const lines = await page.locator("h1").evaluate((h1) => {
+      const range = document.createRange();
+      range.selectNodeContents(h1);
+      return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
+    });
+    expect(lines).toBe(2);
+  });
+}
+
 test("phones by width", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
