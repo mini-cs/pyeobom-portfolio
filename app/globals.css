@@ -388,10 +388,9 @@ html[data-case-pages] .case .step {
   border-top: 0;
 }
 
-/* Folds are open here, without their line; the last link row then closes itself. */
+/* Folds are open here, without their band. */
 html[data-case-pages] .case .fold {
   margin-top: 0;
-  border: 0;
 }
 
 html[data-case-pages] .case .fold > summary {
@@ -400,10 +399,6 @@ html[data-case-pages] .case .fold > summary {
 
 html[data-case-pages] .case .fold-body {
   padding-bottom: 0;
-}
-
-html[data-case-pages] .case .fold-body > .more-list:last-child > li:last-child > .more-row {
-  border-bottom: 1px solid var(--line);
 }
 
 .page-turn {
@@ -568,12 +563,10 @@ html[data-case-pages] .case .fold-body > .more-list:last-child > li:last-child >
   line-height: 1.45;
 }
 
-/* Fold line: no script, no motion; only the label for the current state is drawn. */
+/* Fold line, a grey band: no script, no motion; only the label for the current state is drawn. */
 .fold {
   max-width: 40em;
   margin-top: 24px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
 }
 
 .fold summary {
@@ -582,11 +575,18 @@ html[data-case-pages] .case .fold-body > .more-list:last-child > li:last-child >
   align-items: center;
   gap: 16px;
   min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-btn);
+  background: var(--bg);
   font-size: var(--fs-ui);
   font-weight: 600;
   line-height: 1.2;
   list-style: none;
   cursor: pointer;
+}
+
+.fold summary:hover {
+  background: var(--line);
 }
 
 .fold summary::-webkit-details-marker {
@@ -636,11 +636,6 @@ html[data-case-pages] .case .fold-body > .more-list:last-child > li:last-child >
   padding: 16px 0;
   border-bottom: 1px solid var(--line);
   text-decoration: none;
-}
-
-/* The last row in a fold: the fold's own bottom line closes it. */
-.fold-body > .more-list:last-child > li:last-child > .more-row {
-  border-bottom: 0;
 }
 
 .more-text {

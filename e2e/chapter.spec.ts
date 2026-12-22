@@ -157,9 +157,10 @@ test("label sits above value", async ({ page }) => {
   const cases = [
     { path: "/specs", count: specs.competencies.filter((c) => c.missing.length > 0).length },
     { path: "/pyeobom#process", count: 1 },
-    { path: "/pyeobom/revisions", count: 5 },
-    { path: "/pyeobom/tests", count: 1 },
-    { path: "/pyeobom/troubleshooting", count: 2 },
+    // A folded list is two: its first pair in view, the rest in the fold.
+    { path: "/pyeobom/revisions", count: 7 },
+    { path: "/pyeobom/tests", count: 2 },
+    { path: "/pyeobom/troubleshooting", count: 4 },
   ];
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
