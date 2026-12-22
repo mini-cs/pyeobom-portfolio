@@ -15,31 +15,59 @@ export function CasePages({ ids, children }: { ids: string[]; children: ReactNod
   const [current, setCurrent] = useState(ids[0]);
   const [turned, setTurned] = useState(false);
   const shown = useRef(ids[0]);
-  const arrive = useRef<"open" | "turn" | null>(null);
+  const arrive = useRef<"open" | "turn" | "resize" | null>(null);
 
   useEffect(() => {
     const wide = matchMedia(WIDE);
-    // Not a step (an evidence number): the page stays as it is.
-    const read = () => {
-      const id = location.hash.slice(1) || ids[0];
-      if (!ids.includes(id) || id === shown.current) return false;
+    const path = location.pathname;
+    const show = (id: string) => {
       shown.current = id;
       setCurrent(id);
-      return true;
     };
-    const onWide = () => setPaged(wide.matches);
-    const onHash = () => {
-      if (!read()) return;
+    const onAddress = () => {
+      const id = location.hash.slice(1) || ids[0];
+      // Another chapter, or not a step (an evidence number): the page stays as it is.
+      if (location.pathname !== path || !ids.includes(id) || id === shown.current) return;
       arrive.current = "turn";
+      show(id);
       setTurned(true);
     };
-    if (read()) arrive.current = "open";
-    onWide();
+    // The top menu drops the hash through the router, which fires no hashchange. Later, because the router is still committing.
+    const onEntry = () => setTimeout(onAddress);
+    // Across the width limit the reader keeps the step they were reading: the one over the middle of the screen,
+    // noted while scrolling, because the layout has already changed when the width event comes.
+    let reading = "";
+    const middle = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && (reading = e.target.id)),
+      { rootMargin: "-50% 0px" },
+    );
+    ids.forEach((id) => middle.observe(document.getElementById(id)!));
+    const onWide = () => {
+      if (wide.matches && reading && reading !== shown.current) {
+        show(reading);
+        history.replaceState(null, "", `#${reading}`);
+      }
+      arrive.current = "resize";
+      setPaged(wide.matches);
+    };
+    const start = () => {
+      const id = location.hash.slice(1);
+      if (ids.includes(id)) {
+        arrive.current = "open";
+        show(id);
+      }
+      setPaged(wide.matches);
+    };
+    start();
+    const entries = (window as { navigation?: EventTarget }).navigation;
     wide.addEventListener("change", onWide);
-    window.addEventListener("hashchange", onHash);
+    window.addEventListener("hashchange", onAddress);
+    entries?.addEventListener("currententrychange", onEntry);
     return () => {
+      middle.disconnect();
       wide.removeEventListener("change", onWide);
-      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("hashchange", onAddress);
+      entries?.removeEventListener("currententrychange", onEntry);
     };
   }, [ids]);
 
@@ -60,12 +88,18 @@ export function CasePages({ ids, children }: { ids: string[]; children: ReactNod
   useLayoutEffect(() => {
     const how = arrive.current;
     arrive.current = null;
-    if (!paged || !how) return;
+    if (!how) return;
     const step = document.getElementById(current)!;
+    if (!paged) {
+      if (how === "resize" && current !== ids[0]) step.scrollIntoView();
+      return;
+    }
+    // A zoom window left open would block the new page.
+    if (how === "turn") document.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach((d) => d.close());
     const panel = step.closest(".panel")!;
     if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView();
     if (how === "turn") step.querySelector("h2")!.focus({ preventScroll: true });
-  }, [paged, current]);
+  }, [ids, paged, current]);
 
   return <PagesContext.Provider value={{ ids, paged, current, turned }}>{children}</PagesContext.Provider>;
 }

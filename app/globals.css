@@ -386,6 +386,8 @@ html[data-case-pages] .case .step {
   margin-top: 48px;
   padding-top: 0;
   border-top: 0;
+  /* Taller than anything above a step: the browser's own jump to the address ends at the page top. */
+  scroll-margin-top: 2000px;
 }
 
 /* Folds are open here, without their band. */
@@ -585,8 +587,11 @@ html[data-case-pages] .case .fold-body {
   cursor: pointer;
 }
 
-.fold summary:hover {
-  background: var(--line);
+/* Mouse only: on a phone the color would stay after a tap. */
+@media (hover: hover) {
+  .fold summary:hover {
+    background: var(--line);
+  }
 }
 
 .fold summary::-webkit-details-marker {

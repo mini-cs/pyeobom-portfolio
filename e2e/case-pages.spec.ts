@@ -368,6 +368,8 @@ test("crossing 1024px keeps the step", async ({ page }) => {
   await expect(page.locator("#lessons > h2")).toBeInViewport();
   // Read back up to the result on the long page, then widen.
   await page.locator("#result").evaluate((e) => e.scrollIntoView());
+  // A reader sees the step for at least a frame before the width changes.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.setViewportSize({ width: 1366, height: 900 });
   await expectPage(page, "result");
   await expect(page).toHaveURL(/#result$/);
