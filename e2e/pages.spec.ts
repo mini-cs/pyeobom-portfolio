@@ -206,6 +206,16 @@ test("link rows", async ({ page }) => {
         const body = await page.locator(".panel").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
         expect(box.width, where).toBeLessThanOrEqual(40 * body + 1);
       }
+      // A row that ends a fold leaves the closing line to the fold; every other row keeps its own.
+      const lines = await page.locator(".panel .more-row").evaluateAll((as) =>
+        as.map((a) => ({ folded: !!a.closest("details"), width: getComputedStyle(a).borderBottomWidth })),
+      );
+      const outside = lines.filter((l) => !l.folded).map((l) => l.width);
+      expect(outside, `${path} @${width}`).toEqual(Array(path === "/support" ? 3 : 5).fill("1px"));
+      if (path === "/pyeobom") {
+        expect(lines.filter((l) => l.folded).map((l) => l.width), `${path} @${width}`).toEqual(["0px"]);
+        await expect(page.locator("#lessons details"), `${path} @${width}`).toHaveCSS("border-bottom-width", "1px");
+      }
     }
   }
 });
