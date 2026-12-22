@@ -98,6 +98,11 @@ test("more rows", async ({ page }) => {
     ]);
     const heights = await rows.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height));
     for (const h of heights) expect(h, `@${width}`).toBeGreaterThanOrEqual(48);
+    // Stacked (1023px and below): the first row line keeps 16px under the name, like every other step.
+    if (width < 1024) {
+      const gap = (await box(page, "#more .more-list >> nth=0")).top - (await box(page, "#more > h2")).bottom;
+      expect(gap, `@${width}`).toBeGreaterThanOrEqual(16);
+    }
   }
 });
 
