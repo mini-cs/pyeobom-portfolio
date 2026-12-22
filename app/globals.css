@@ -581,6 +581,8 @@ a {
 }
 
 .panel .rev-lead {
+  /* 40em of body text, the same width as the fold line under it. */
+  max-width: calc(var(--fs-body) * 40);
   margin-top: 8px;
   font-size: var(--fs-mid);
   font-weight: 600;
